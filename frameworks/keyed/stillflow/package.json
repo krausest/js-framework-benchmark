@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "js-framework-benchmark": {
-    "frameworkVersionFromPackage": "stillflow.engine",
+    "frameworkVersionFromPackage": "@stillflow/engine",
     "frameworkHomeURL": "https://github.com/SampleUserD/Stillflow.Engine",
     "customURL": "/dist",
     "language": "TypeScript",
