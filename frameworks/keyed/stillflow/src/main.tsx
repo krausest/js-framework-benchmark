@@ -1,4 +1,4 @@
-import { core, operators, runtime, collections } from "stillflow.engine"
+import { core, operators, runtime, collections } from "@stillflow/engine"
 import { buildData } from "./data"
 
 const { Stillflow, State, Batcher } = core
@@ -97,7 +97,7 @@ class BenchmarkApplicationController {
       this._view.selection.current_id = undefined
     }
 
-    this._view.items.remove(id)
+    this._view.items.drop(id)
     this._stillflow.commit()
   }
 
