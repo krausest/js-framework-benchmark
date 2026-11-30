@@ -176,19 +176,19 @@ function on_remove(_: MouseEvent, it: number) {
   controller.remove(it)
 }
 
-function BenchmarkApplicationTableRow(item: [BenchmarkItem, number]) {
+function BenchmarkApplicationTableRow(label: string, id: number, name: string, index: number) {
   return (
-    <tr class={controller.is_selected(item[1]) ? "danger" : String()}>
+    <tr class={name}>
       <td class="col-md-1">
-        {item[0].id}
+        {id}
       </td>
       <td class="col-md-4">
-        <a sf: click={[on_select, item[1]] as const}>
-          {item[0].label}
+        <a sf: click={[on_select, index] as const}>
+          {label}
         </a>
       </td>
       <td class="col-md-1">
-        <a sf: click={[on_remove, item[1]] as const}>
+        <a sf: click={[on_remove, index] as const}>
           <span aria-hidden="true" class="glyphicon glyphicon-remove" />
         </a>
       </td>
@@ -202,7 +202,7 @@ function BenchmarkApplicationTable() {
     <table class="table table-hover table-striped test-data">
       <tbody>
         <for select={controller.items}>
-          <BenchmarkApplicationTableRow item={[$it, $index]} />
+          <BenchmarkApplicationTableRow label={$it.label} id={$it.id} name={controller.is_selected($index) ? "danger" : String()} index={$index} />
         </for>
       </tbody>
     </table>
