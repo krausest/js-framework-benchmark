@@ -1,0 +1,23 @@
+{
+  "name": "js-framework-benchmark-surgijs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "@surgijs/core",
+    "frameworkHomeURL": "https://surgijs.github.io/surgijs/",
+    "language": "TypeScript",
+    "repoURL": "https://github.com/SurgiJS/surgijs"
+  },
+  "scripts": {
+    "dev": "node build.mjs",
+    "build-prod": "node build.mjs"
+  },
+  "dependencies": {
+    "@surgijs/core": "0.8.0"
+  },
+  "devDependencies": {
+    "@surgijs/compiler": "0.8.0",
+    "esbuild": "0.25.12"
+  }
+}
