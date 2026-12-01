@@ -7,7 +7,8 @@
     "frameworkHomeURL": "https://goallabs.github.io/goal/",
     "repoURL": "https://github.com/goallabs/goal",
     "language": "JavaScript",
-    "includeInBuild": "dist:index.html"
+    "includeInBuild": "dist:index.html",
+    "issues": [1139]
   },
   "scripts": {
     "dev": "node prerender.mjs",
