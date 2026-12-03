@@ -3,11 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "js-framework-benchmark": {
-    "frameworkVersionFromPackage": "@lark.js/mvc",
-    "frameworkHomeURL": "https://github.com/hangtiancheng/lark/tree/main/packages/lark-mvc",
+    "frameworkVersionFromPackage": "@yukino.js/backbone",
+    "frameworkHomeURL": "https://github.com/hangtiancheng/yukino.js/tree/main/packages/backbone",
     "customURL": "/dist",
     "language": "TypeScript",
-    "repoURL": "https://github.com/swifty-js/lark.js"
+    "repoURL": "https://github.com/hangtiancheng/yukino.js",
+    "issues": [800, 1261]
   },
   "type": "module",
   "scripts": {
@@ -16,7 +17,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@lark.js/mvc": "^0.0.18"
+    "@yukino.js/backbone": "^0.0.1"
   },
   "devDependencies": {
     "vite": "^8.0.14"
