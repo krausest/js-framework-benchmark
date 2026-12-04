@@ -21,6 +21,6 @@
     "vite": "8.3.8"
   },
   "dependencies": {
-    "@stillflow/engine": "^1.1.2"
+    "@stillflow/engine": "^1.1.4"
   }
 }
