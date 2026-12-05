@@ -1,0 +1,8 @@
+[deps]
+Therapy = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+WasmTarget = "9f3a1415-1112-405b-ae89-c61daf9872bd"
+
+[compat]
+Therapy = "0.5 - 1"
+WasmTarget = "0.8 - 1"
+julia = "~1.12, ~1.13"
