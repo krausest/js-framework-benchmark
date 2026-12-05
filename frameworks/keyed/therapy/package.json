@@ -1,0 +1,33 @@
+{
+  "name": "js-framework-benchmark-keyed-therapy",
+  "version": "1.0.0",
+  "description": "Therapy.jl (Julia to WasmGC) keyed benchmark implementation",
+  "js-framework-benchmark": {
+    "frameworkVersion": "0.5.0",
+    "frameworkHomeURL": "https://github.com/GroupTherapyOrg/Therapy.jl",
+    "repoURL": "https://github.com/GroupTherapyOrg/Therapy.jl",
+    "customURL": "/bundled-dist",
+    "includeInBuild": "bundled-dist",
+    "language": "Julia",
+    "issues": [1139]
+  },
+  "scripts": {
+    "build-prod": "echo This is a no-op. && echo The compiled WasmGC output is already provided in bundled-dist. && echo To rebuild from Julia source use: npm run build-prod-force",
+    "build-prod-force": "julia --project=src -e 'using Pkg; Pkg.add([(url=\"https://github.com/GroupTherapyOrg/WasmTarget.jl\"), (url=\"https://github.com/GroupTherapyOrg/Therapy.jl\")])' && julia --project=src src/build.jl bundled-dist"
+  },
+  "keywords": [
+    "julia",
+    "therapy",
+    "wasmgc",
+    "webassembly"
+  ],
+  "author": "Dale Black",
+  "license": "MIT",
+  "homepage": "https://github.com/krausest/js-framework-benchmark",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/krausest/js-framework-benchmark.git"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
