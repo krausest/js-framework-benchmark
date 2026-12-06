@@ -16,10 +16,10 @@
         "format": "qingkuai format src --write"
     },
     "dependencies": {
-        "qingkuai": "1.0.104"
+        "qingkuai": "1.0.105"
     },
     "devDependencies": {
-        "@qingkuai/cli": "1.0.5",
+        "@qingkuai/cli": "1.0.7",
         "terser": "5.51.2"
     }
 }
