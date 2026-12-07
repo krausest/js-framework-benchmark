@@ -79,20 +79,16 @@ const buildData = (count) => {
 };
 
 const dataState = bau.state([]);
-let selectedRow;
-const unselect = () => {
-  if (selectedRow) selectedRow.val = "";
-  selectedRow = undefined;
-};
+const selectedId = bau.state(0);
 
 const run = () => {
   dataState.val = buildData(1000);
-  unselect();
+  selectedId.val = 0;
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-  unselect();
+  selectedId.val = 0;
 };
 
 const add = () => {
@@ -119,7 +115,7 @@ const swapRows = () => {
 
 const clear = () => {
   dataState.val = [];
-  unselect();
+  selectedId.val = 0;
 };
 
 const remove = (id) => () => {
@@ -128,18 +124,15 @@ const remove = (id) => () => {
   if (idx > -1) data.splice(idx, 1);
 };
 
-const select = (selected) => () => {
-  unselect();
-  selectedRow = selected;
-  selected.val = "danger";
+const select = (id) => () => {
+  selectedId.val = id;
 };
 
 const Row = ({ id, label }) => {
-  const selected = bau.state("");
   return tr(
-    { class: selected },
+    { class: () => (selectedId.val === id ? "danger" : "") },
     td({ class: "col-md-1" }, id),
-    td({ class: "col-md-4" }, a({ onclick: select(selected) }, label)),
+    td({ class: "col-md-4" }, a({ onclick: select(id) }, label)),
     td(
       { class: "col-md-1" },
       a(
