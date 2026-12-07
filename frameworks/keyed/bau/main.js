@@ -79,16 +79,20 @@ const buildData = (count) => {
 };
 
 const dataState = bau.state([]);
-const selectedState = bau.state(0);
+let selectedRow;
+const unselect = () => {
+  if (selectedRow) selectedRow.val = "";
+  selectedRow = undefined;
+};
 
 const run = () => {
   dataState.val = buildData(1000);
-  selectedState.val = 0;
+  unselect();
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-  selectedState.val = 0;
+  unselect();
 };
 
 const add = () => {
@@ -115,33 +119,37 @@ const swapRows = () => {
 
 const clear = () => {
   dataState.val = [];
-  selectedState.val = 0;
+  unselect();
 };
 
-const remove = (row) => {
+const remove = (id) => () => {
   const data = dataState.val;
-  const idx = data.findIndex((d) => d.id === row.id);
+  const idx = data.findIndex((d) => d.id === id);
   if (idx > -1) data.splice(idx, 1);
 };
 
-const select = (row) => {
-  selectedState.val = row.id;
+const select = (selected) => () => {
+  unselect();
+  selectedRow = selected;
+  selected.val = "danger";
 };
 
-const Row = (row) =>
-  tr(
-    { class: () => (selectedState.val === row.id ? "danger" : "") },
-    td({ class: "col-md-1" }, row.id),
-    td({ class: "col-md-4" }, a({ onclick: () => select(row) }, row.label)),
+const Row = ({ id, label }) => {
+  const selected = bau.state("");
+  return tr(
+    { class: selected },
+    td({ class: "col-md-1" }, id),
+    td({ class: "col-md-4" }, a({ onclick: select(selected) }, label)),
     td(
       { class: "col-md-1" },
       a(
-        { onclick: () => remove(row) },
+        { onclick: remove(id) },
         span({ class: "glyphicon glyphicon-remove", "aria-hidden": true })
       )
     ),
     td({ class: "col-md-6" })
   );
+};
 
 const Button = ({ id, title, onclick }) =>
   div(
