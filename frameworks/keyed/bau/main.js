@@ -1,8 +1,10 @@
 import Bau from "@grucloud/bau";
+import templateFactory from "@grucloud/bau/template";
 
-const bau = Bau();
+const bau = Bau({ templateFactory });
 
-const { a, button, div, tr, td, table, tbody, h1, span } = bau.tags;
+const { tags, template } = bau;
+const { a, button, div, tr, td, table, tbody, h1, span } = tags;
 
 const random = (max) => Math.round(Math.random() * 1000) % max;
 
@@ -64,31 +66,29 @@ const N = [
 
 let nextId = 1;
 
-// Each row owns its label state: updating a label only touches its text node
-const buildData = (count) => {
+const buildRows = (count) => {
   const data = new Array(count);
   for (let i = 0; i < count; i++) {
     data[i] = {
       id: nextId++,
-      label: bau.state(
-        `${A[random(A.length)]} ${C[random(C.length)]} ${N[random(N.length)]}`
-      ),
+      label: `${A[random(A.length)]} ${C[random(C.length)]} ${N[random(N.length)]}`,
     };
   }
   return data;
 };
 
+const buildData = (count) =>
+  buildRows(count).map(({ id, label }) => ({ id, label: bau.state(label) }));
+
 const dataState = bau.state([]);
-const selectedId = bau.state(0);
+let currentSelection;
 
 const run = () => {
   dataState.val = buildData(1000);
-  selectedId.val = 0;
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-  selectedId.val = 0;
 };
 
 const add = () => {
@@ -98,50 +98,68 @@ const add = () => {
 const update = () => {
   const data = dataState.val;
   for (let i = 0; i < data.length; i += 10) {
-    const { label } = data[i];
-    label.val = label.val + " !!!";
+    data[i].label.val += " !!!";
   }
 };
 
-// Keyed: the loop moves the two existing rows instead of rendering them again
 const swapRows = () => {
   const data = dataState.val;
   if (data.length > 998) {
-    const tmp = data[1];
+    const dataTmp = data[1];
     data[1] = data[998];
-    data[998] = tmp;
+    data[998] = dataTmp;
   }
 };
 
 const clear = () => {
   dataState.val = [];
-  selectedId.val = 0;
 };
 
-const remove = (id) => () => {
+const remove = (id) => (event) => {
+  event.preventDefault();
   const data = dataState.val;
   const idx = data.findIndex((d) => d.id === id);
   if (idx > -1) data.splice(idx, 1);
 };
 
-const select = (id) => () => {
-  selectedId.val = id;
+const select = (selected) => (event) => {
+  event.preventDefault();
+  if (selected === currentSelection) return;
+  if (currentSelection) currentSelection.val = "";
+  currentSelection = selected;
+  selected.val = "danger";
 };
 
-const Row = ({ id, label }) => {
+const RowTemplate = template(({ text, prop }) => {
+  // No href, as the other frameworks: a link with an href takes the focus
+  // when clicked, painted again
   return tr(
-    { class: () => (selectedId.val === id ? "danger" : "") },
-    td({ class: "col-md-1" }, id),
-    td({ class: "col-md-4" }, a({ onclick: select(id) }, label)),
+    { class: prop(({ selected }) => selected) },
+    td(
+      { class: "col-md-1" },
+      text(({ id }) => id)
+    ),
+    td(
+      { class: "col-md-4" },
+      a(
+        { onclick: prop(({ selected }) => select(selected)) },
+        text(({ label }) => label)
+      )
+    ),
     td(
       { class: "col-md-1" },
       a(
-        { onclick: remove(id) },
+        { onclick: prop(({ id }) => remove(id)) },
         span({ class: "glyphicon glyphicon-remove", "aria-hidden": true })
       )
     ),
     td({ class: "col-md-6" })
   );
+});
+
+const Row = ({ id, label }) => {
+  const selected = bau.state("");
+  return RowTemplate({ id, label, selected });
 };
 
 const Button = ({ id, title, onclick }) =>
