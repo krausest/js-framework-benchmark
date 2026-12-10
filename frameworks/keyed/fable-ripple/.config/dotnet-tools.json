@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "fable": {
-      "version": "5.18.0",
+      "version": "5.28.0",
       "commands": [
         "fable"
       ],
