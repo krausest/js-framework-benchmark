@@ -10,7 +10,8 @@ execSync("dotnet tool restore", { cwd: here, stdio: "inherit" });
 execSync("dotnet fable . -c Release --noCache", { cwd: here, stdio: "inherit" });
 
 await esbuild.build({
-  entryPoints: [resolve(here, "src/App.fs.js")],
+  // esbuild keeps every export of the entry module, so the entry only imports App.fs.js.
+  stdin: { contents: 'import "./src/App.fs.js";', resolveDir: here },
   bundle: true,
   minify: true,
   format: "iife",
