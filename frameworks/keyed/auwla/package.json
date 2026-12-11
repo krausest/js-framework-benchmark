@@ -1,0 +1,24 @@
+{
+  "name": "js-framework-benchmark-auwla",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "@auwla/runtime",
+    "frameworkHomeURL": "https://auwla.dev/",
+    "language": "TypeScript",
+    "customURL": "/dist"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build-prod": "vite build"
+  },
+  "dependencies": {
+    "@auwla/runtime": "0.1.3"
+  },
+  "devDependencies": {
+    "@auwla/jsx-plus": "0.1.3",
+    "@auwla/vite": "0.1.3",
+    "vite": "8.4.2"
+  }
+}
