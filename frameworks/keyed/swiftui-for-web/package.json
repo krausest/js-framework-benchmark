@@ -1,0 +1,17 @@
+{
+  "name": "js-framework-benchmark-swiftui-for-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "js-framework-benchmark": {
+    "frameworkVersion": "3.1.0-f40241d",
+    "frameworkHomeURL": "https://github.com/ShawnBaek/SwiftUI-For-Web",
+    "repoURL": "https://github.com/ShawnBaek/SwiftUI-For-Web",
+    "language": "JavaScript",
+    "includeInBuild": "src"
+  },
+  "scripts": {
+    "build-prod": "node --check src/main.js && node build.js"
+  }
+}
