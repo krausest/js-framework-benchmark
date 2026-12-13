@@ -29,10 +29,8 @@ let nouns =
         "sandwich"; "burger"; "pizza"; "mouse"; "keyboard"
     |]
 
-let private rng = System.Random()
-
-let random (max: int) =
-    int (System.Math.Round(rng.NextDouble() * 1000.0)) % max
+[<Fable.Core.Emit("Math.round(Math.random() * 1000) % $0")>]
+let random (max: int) : int = Fable.Core.Util.jsNative
 
 let mutable nextId = 1
 
@@ -59,6 +57,7 @@ let buildData (count: int) =
 
 let data = Var.create Array.empty<Row>
 let selected = Var.create 0 // ids start at 1, so 0 is "nothing selected"
+let isSelected = Signal.selector selected
 
 let run () = data.Value <- buildData 1000
 let runLots () = data.Value <- buildData 10000
@@ -101,22 +100,22 @@ let button (id: string) (text: string) (onClick: unit -> unit) =
                 ]
         ]
 
-let row (row: Row) =
+let row (row: Signal<Row>) =
     Html.tr
         [
-            attr.toggleClass ("danger", (fun () -> selected.Value = row.Id))
+            attr.toggleClass ("danger", (fun () -> isSelected row.Value.Id))
             Html.td
                 [
                     attr.className "col-md-1"
-                    Html.text (string row.Id)
+                    Html.text (fun () -> string row.Value.Id)
                 ]
             Html.td
                 [
                     attr.className "col-md-4"
                     Html.a
                         [
-                            on.click (fun _ -> selected.Value <- row.Id)
-                            Html.text (fun () -> row.Label.Value)
+                            on.click (fun _ -> selected.Value <- row.Value.Id)
+                            Html.text (fun () -> row.Value.Label.Value)
                         ]
                 ]
             Html.td
@@ -124,7 +123,7 @@ let row (row: Row) =
                     attr.className "col-md-1"
                     Html.a
                         [
-                            on.click (fun _ -> remove row.Id)
+                            on.click (fun _ -> remove row.Value.Id)
                             Html.span
                                 [
                                     attr.className "glyphicon glyphicon-remove"
@@ -169,7 +168,7 @@ let app () =
             Html.table
                 [
                     attr.className "table table-hover table-striped test-data"
-                    Html.tbody [ Html.each (fun () -> data.Value) (fun r -> r.Id) row ]
+                    Html.tbody [ Html.template (data, (fun r -> r.Id), row) ]
                 ]
             Html.span
                 [
