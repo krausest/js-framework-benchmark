@@ -26,15 +26,16 @@ type FullBenchmarkView = {
 
 class BenchmarkApplicationController {
   private _stillflow = new Stillflow<BenchmarkMapping>(new State())
-  private _clearing = new Batcher(site => site())
   private _factory = this._stillflow.factory()
 
   private _view: FullBenchmarkView
 
   private schedule_clear() {
+    if (this._view.items.size === 0) return
+
     this._view.items.clear()
 
-    this._clearing.task(() => this._view.items.shrink())
+    this._view.items.shrink()
   }
 
   private deselect() {
@@ -120,11 +121,12 @@ class BenchmarkApplicationController {
   }
 
   public update() {
-    const length = this._view.items.size
-    const mutator = (item: BenchmarkItem) => item.label += ` !!!`
+    for (let index = 0, size = this._view.items.size; index < size; index += 10) {
+      const item = this._view.items.at(index)
 
-    for (let id = 0; id < length; id += 10) {
-      this._view.items.mutate(id, mutator)
+      item.label += ' !!!'
+
+      this._view.items.touch_field(index, 'label')
     }
 
     this._stillflow.commit()
