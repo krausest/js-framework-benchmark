@@ -14,10 +14,10 @@
     "build-prod": "node_modules/.bin/esbuild src/main.ts --bundle --minify --outfile=dist/bundle.js"
   },
   "dependencies": {
-    "nuclo": "^0.2.24"
+    "nuclo": "0.3.52"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0"
+    "esbuild": "0.24.2"
   },
   "allowScripts": {
     "esbuild@0.24.2": true
