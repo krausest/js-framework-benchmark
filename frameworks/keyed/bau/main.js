@@ -1,8 +1,10 @@
 import Bau from "@grucloud/bau";
+import templateFactory from "@grucloud/bau/template";
 
-const bau = Bau();
+const bau = Bau({ templateFactory });
 
-const { a, button, div, tr, td, table, tbody, h1, span } = bau.tags;
+const { tags, template } = bau;
+const { a, button, div, tr, td, table, tbody, h1, span } = tags;
 
 const random = (max) => Math.round(Math.random() * 1000) % max;
 
@@ -52,32 +54,47 @@ const N = [
 
 let nextId = 1;
 
+<<<<<<<< HEAD:retired/non-keyed/bau/main.js
 const buildLabel = () => bau.state(`${A[random(A.length)]} ${C[random(C.length)]} ${N[random(N.length)]}`);
 
 const buildData = (count) => {
+========
+const buildRows = (count) => {
+>>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
   const data = new Array(count);
-
   for (let i = 0; i < count; i++) {
     data[i] = {
       id: nextId++,
-      label: buildLabel(),
+      label: `${A[random(A.length)]} ${C[random(C.length)]} ${N[random(N.length)]}`,
     };
   }
-
   return data;
 };
 
+const buildData = (count) =>
+  buildRows(count).map(({ id, label }) => ({ id, label: bau.state(label) }));
+
 const dataState = bau.state([]);
+<<<<<<<< HEAD:retired/non-keyed/bau/main.js
 let selectedRow = null;
 
 const run = () => {
   dataState.val = buildData(1000);
   selectedRow = null;
+========
+let currentSelection;
+
+const run = () => {
+  dataState.val = buildData(1000);
+>>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
+<<<<<<<< HEAD:retired/non-keyed/bau/main.js
   selectedRow = null;
+========
+>>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
 };
 
 const add = () => {
@@ -85,24 +102,24 @@ const add = () => {
 };
 
 const update = () => {
-  for (let i = 0; i < dataState.val.length; i += 10) {
-    const r = dataState.val[i];
-    const label = dataState.val[i].label;
-    label.val = r.label.val + " !!!";
+  const data = dataState.val;
+  for (let i = 0; i < data.length; i += 10) {
+    data[i].label.val += " !!!";
   }
 };
 
 const swapRows = () => {
-  if (dataState.val.length > 998) {
-    const data = dataState.val;
+  const data = dataState.val;
+  if (data.length > 998) {
     const dataTmp = data[1];
-    dataState.val[1] = data[998];
-    dataState.val[998] = dataTmp;
+    data[1] = data[998];
+    data[998] = dataTmp;
   }
 };
 
 const clear = () => {
   dataState.val = [];
+<<<<<<<< HEAD:retired/non-keyed/bau/main.js
   selectedRow = null;
 };
 
@@ -139,6 +156,55 @@ const Row = ({ id, label }) => {
     td({ class: "col-md-1" }, aRemove),
     td({ class: "col-md-6" })
   );
+========
+};
+
+const remove = (id) => (event) => {
+  event.preventDefault();
+  const data = dataState.val;
+  const idx = data.findIndex((d) => d.id === id);
+  if (idx > -1) data.splice(idx, 1);
+};
+
+const select = (selected) => (event) => {
+  event.preventDefault();
+  if (selected === currentSelection) return;
+  if (currentSelection) currentSelection.val = "";
+  currentSelection = selected;
+  selected.val = "danger";
+};
+
+const RowTemplate = template(({ text, prop }) => {
+  // No href, as the other frameworks: a link with an href takes the focus
+  // when clicked, painted again
+  return tr(
+    { class: prop(({ selected }) => selected) },
+    td(
+      { class: "col-md-1" },
+      text(({ id }) => id)
+    ),
+    td(
+      { class: "col-md-4" },
+      a(
+        { onclick: prop(({ selected }) => select(selected)) },
+        text(({ label }) => label)
+      )
+    ),
+    td(
+      { class: "col-md-1" },
+      a(
+        { onclick: prop(({ id }) => remove(id)) },
+        span({ class: "glyphicon glyphicon-remove", "aria-hidden": true })
+      )
+    ),
+    td({ class: "col-md-6" })
+  );
+});
+
+const Row = ({ id, label }) => {
+  const selected = bau.state("");
+  return RowTemplate({ id, label, selected });
+>>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
 };
 
 const Button = ({ id, title, onclick }) =>
@@ -147,12 +213,16 @@ const Button = ({ id, title, onclick }) =>
     button({ type: "button", class: "btn btn-primary btn-block", id, onclick }, title)
   );
 
-const Jumbotron = ({}) =>
+const Jumbotron = () =>
   div(
     { class: "jumbotron" },
     div(
       { class: "row" },
+<<<<<<<< HEAD:retired/non-keyed/bau/main.js
       div({ class: "col-md-6" }, h1("Bau Non-Keyed Benchmark")),
+========
+      div({ class: "col-md-6" }, h1("Bau keyed")),
+>>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
       div(
         { class: "col-md-6" },
         div(
@@ -163,26 +233,14 @@ const Jumbotron = ({}) =>
             title: "Create 10,000 rows",
             onclick: runLots,
           }),
-          Button({
-            id: "add",
-            title: "Append 1,000 rows",
-            onclick: add,
-          }),
+          Button({ id: "add", title: "Append 1,000 rows", onclick: add }),
           Button({
             id: "update",
             title: "Update every 10th row",
             onclick: update,
           }),
-          Button({
-            id: "clear",
-            title: "Clear",
-            onclick: clear,
-          }),
-          Button({
-            id: "swaprows",
-            title: "Swap Row",
-            onclick: swapRows,
-          })
+          Button({ id: "clear", title: "Clear", onclick: clear }),
+          Button({ id: "swaprows", title: "Swap Rows", onclick: swapRows })
         )
       )
     )
@@ -191,16 +249,15 @@ const Jumbotron = ({}) =>
 const Main = () =>
   div(
     { class: "container" },
-    Jumbotron({}),
+    Jumbotron(),
     table(
       { class: "table table-hover table-striped test-data" },
-      bau.loop(dataState, tbody(), Row),
-      span({
-        class: "preloadicon glyphicon glyphicon-remove",
-        "aria-hidden": true,
-      })
-    )
+      bau.loop(dataState, tbody(), Row, { key: (row) => row.id })
+    ),
+    span({
+      class: "preloadicon glyphicon glyphicon-remove",
+      "aria-hidden": true,
+    })
   );
 
-const app = document.getElementById("app");
-app.replaceChildren(Main({}));
+document.getElementById("app").replaceChildren(Main());
