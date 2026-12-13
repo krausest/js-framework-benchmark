@@ -6,8 +6,7 @@
     "jsx": "preserve",
     "jsxFactory": "h",
     "moduleResolution": "bundler",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "types": ["node"],
+    "skipLibCheck": true
   }
 }

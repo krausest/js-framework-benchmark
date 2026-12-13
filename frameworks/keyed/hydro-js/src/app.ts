@@ -1,24 +1,5 @@
-import {
-  h,
-  reactive,
-  getValue,
-  ternary,
-  $,
-  setReactivity,
-  view,
-  setReuseElements,
-  unset,
-  onCleanup,
-  setGlobalSchedule,
-} from "hydro-js";
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      [key: string]: HTMLElement & any;
-    }
-  }
-}
+import { reactive, getValue, ternary, $, view, setReuseElements, unset, onCleanup, setGlobalSchedule } from "hydro-js";
+import { Row, type RowData } from "./row";
 
 const ADJECTIVES = [
   "pretty",
@@ -67,45 +48,44 @@ const len_ADJECTIVES = ADJECTIVES.length;
 const len_COLOURS = COLOURS.length;
 const len_NOUNS = NOUNS.length;
 let nextId = 1;
+
 function buildData(count: number) {
-  const data = new Array(count);
-  for (let i = 0; i < count; i++) {
-    data[i] = {
+  const data = new Array<RowData>(count);
+  for (let index = 0; index < count; index++) {
+    data[index] = {
       id: nextId++,
       label: ADJECTIVES[random(len_ADJECTIVES)] + " " + COLOURS[random(len_COLOURS)] + " " + NOUNS[random(len_NOUNS)],
     };
   }
   return data;
 }
+
 function random(max: number) {
   return (Math.random() * max) | 0;
 }
 
 setGlobalSchedule(false);
 setReuseElements(false);
-setReactivity($("#main")!, { run, runLots, add, update, clear, swapRows });
+$("#run")!.addEventListener("click", run);
+$("#runlots")!.addEventListener("click", runLots);
+$("#add")!.addEventListener("click", add);
+$("#update")!.addEventListener("click", update);
+$("#clear")!.addEventListener("click", clear);
+$("#swaprows")!.addEventListener("click", swapRows);
 
-const data = reactive<Array<{ id: number; label: string }>>([]);
+const data = reactive<RowData[]>([]);
 const selected = reactive(-1);
 
-view("tbody", data, (item, i) => {
+view("tbody", data, (item, index) => {
   const className = ternary((val: number) => val === item.id, "danger", "", selected);
-
-  const tr = (
-    <tr class={className} bind={data[i]}>
-      <td class="col-md-1">{item.id}</td>
-      <td class="col-md-4">
-        <a onclick={() => selected(item.id)}>{data[i].label}</a>
-      </td>
-      <td class="col-md-1">
-        <a onclick={() => remove(item.id)}>
-          <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
-        </a>
-      </td>
-      <td class="col-md-6"></td>
-    </tr>
-  );
-
+  const tr = Row({
+    row: data[index],
+    id: item.id,
+    label: data[index].label,
+    className,
+    select: () => selected(item.id),
+    remove: () => remove(item.id),
+  });
   onCleanup(unset, tr, className);
   return tr;
 });
@@ -126,9 +106,9 @@ function clear() {
   selected(null);
 }
 function update() {
-  const d = getValue(data);
+  const rows = getValue(data);
   let index = 0;
-  while (index < d.length) {
+  while (index < rows.length) {
     data[index].label.setter((label: string) => label + " !!!");
     index += 10;
   }
@@ -141,7 +121,7 @@ function swapRows() {
   });
 }
 function remove(id: number) {
-  const index = getValue(data).findIndex((i: (typeof data)[number]) => i?.id === id);
+  const index = getValue(data).findIndex((row: RowData | null) => row?.id === id);
   data((curr: typeof data) => {
     curr[index] = null;
   });
