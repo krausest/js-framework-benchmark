@@ -1,15 +1,8 @@
 {
-<<<<<<<< HEAD:retired/non-keyed/bau/package.json
   "name": "js-framework-benchmark-bau-non-keyed",
   "version": "1.2.0",
   "description": "bau non keyed demo benchmark",
   "main": "index.js",
-========
-  "name": "js-framework-benchmark-bau",
-  "version": "1.0.0",
-  "description": "Bau.js keyed benchmark",
-  "type": "module",
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/package.json
   "js-framework-benchmark": {
     "frameworkVersionFromPackage": "@grucloud/bau",
     "frameworkHomeURL": "https://github.com/grucloud/bau",
@@ -30,18 +23,10 @@
   "author": "Frederic Heem",
   "license": "Apache-2.0",
   "devDependencies": {
-<<<<<<<< HEAD:retired/non-keyed/bau/package.json
-    "esbuild": "^0.25.12",
-    "vite": "^4.4.8"
-  },
-  "dependencies": {
-    "@grucloud/bau": "0.92.0",
-========
     "vite": "^5.4.3"
   },
   "dependencies": {
     "@grucloud/bau": "0.313.0",
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/package.json
     "bootstrap": "3.3.6"
   }
 }

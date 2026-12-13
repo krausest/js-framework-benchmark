@@ -54,13 +54,7 @@ const N = [
 
 let nextId = 1;
 
-<<<<<<<< HEAD:retired/non-keyed/bau/main.js
-const buildLabel = () => bau.state(`${A[random(A.length)]} ${C[random(C.length)]} ${N[random(N.length)]}`);
-
-const buildData = (count) => {
-========
 const buildRows = (count) => {
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
   const data = new Array(count);
   for (let i = 0; i < count; i++) {
     data[i] = {
@@ -75,26 +69,14 @@ const buildData = (count) =>
   buildRows(count).map(({ id, label }) => ({ id, label: bau.state(label) }));
 
 const dataState = bau.state([]);
-<<<<<<<< HEAD:retired/non-keyed/bau/main.js
-let selectedRow = null;
-
-const run = () => {
-  dataState.val = buildData(1000);
-  selectedRow = null;
-========
 let currentSelection;
 
 const run = () => {
   dataState.val = buildData(1000);
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-<<<<<<<< HEAD:retired/non-keyed/bau/main.js
-  selectedRow = null;
-========
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
 };
 
 const add = () => {
@@ -119,44 +101,6 @@ const swapRows = () => {
 
 const clear = () => {
   dataState.val = [];
-<<<<<<<< HEAD:retired/non-keyed/bau/main.js
-  selectedRow = null;
-};
-
-const remove = (id) => () => {
-  const idx = dataState.val.findIndex((d) => d.id === id);
-  if (idx > -1) {
-    dataState.val.splice(idx, 1);
-  }
-};
-
-const selectRow = (event) => {
-  if (selectedRow) {
-    selectedRow.className = "";
-  }
-  selectedRow = event.target.parentNode.parentNode;
-  selectedRow.className = "danger";
-};
-
-const Row = ({ id, label }) => {
-  const tdIdEl = td({ class: "col-md-1" }, id);
-  const aLabelEl = a({ onclick: selectRow }, label);
-  const aRemove = a({ onclick: remove(id) }, span({ class: "glyphicon glyphicon-remove", "aria-hidden": true }));
-
-  return tr(
-    {
-      bauUpdate: (element, data) => {
-        tdIdEl.textContent = data.id;
-        aLabelEl.replaceWith(a({ onclick: selectRow }, data.label));
-        aRemove.onclick = remove(data.id);
-      },
-    },
-    tdIdEl,
-    td({ class: "col-md-4" }, aLabelEl),
-    td({ class: "col-md-1" }, aRemove),
-    td({ class: "col-md-6" })
-  );
-========
 };
 
 const remove = (id) => (event) => {
@@ -204,7 +148,6 @@ const RowTemplate = template(({ text, prop }) => {
 const Row = ({ id, label }) => {
   const selected = bau.state("");
   return RowTemplate({ id, label, selected });
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
 };
 
 const Button = ({ id, title, onclick }) =>
@@ -218,11 +161,7 @@ const Jumbotron = () =>
     { class: "jumbotron" },
     div(
       { class: "row" },
-<<<<<<<< HEAD:retired/non-keyed/bau/main.js
-      div({ class: "col-md-6" }, h1("Bau Non-Keyed Benchmark")),
-========
       div({ class: "col-md-6" }, h1("Bau keyed")),
->>>>>>>> 31d7b3b268eaa616a04bf784f4128d0032a1ea36:frameworks/keyed/bau/main.js
       div(
         { class: "col-md-6" },
         div(
