@@ -23,11 +23,10 @@
   "author": "Frederic Heem",
   "license": "Apache-2.0",
   "devDependencies": {
-    "esbuild": "^0.25.12",
-    "vite": "^4.4.8"
+    "vite": "^5.4.3"
   },
   "dependencies": {
-    "@grucloud/bau": "0.92.0",
+    "@grucloud/bau": "0.313.0",
     "bootstrap": "3.3.6"
   }
 }
