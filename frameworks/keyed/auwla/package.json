@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "js-framework-benchmark": {
+    "repoURL": "amiheretheophilus/auwla",
     "frameworkVersionFromPackage": "@auwla/runtime",
     "frameworkHomeURL": "https://auwla.dev/",
     "language": "TypeScript",
