@@ -1,9 +1,7 @@
 import { defineConfig } from "vite";
-import { larkMvcPlugin } from "@lark.js/mvc/vite";
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   base: "/frameworks/keyed/lark-mvc/dist/",
-  plugins: [larkMvcPlugin({ vdom: true, debug: command === "serve" })],
   build: {
     rolldownOptions: {
       output: {
@@ -11,4 +9,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+});
