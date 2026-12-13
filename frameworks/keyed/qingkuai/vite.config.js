@@ -5,6 +5,11 @@ export default defineConfig({
     build: {
         outDir: "dist",
         minify: "terser",
+        terserOptions: {
+            compress: {
+                passes: 3
+            }
+        },
         emptyOutDir: true,
         modulePreload: {
             polyfill: false
