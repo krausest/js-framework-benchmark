@@ -8,11 +8,7 @@
     "frameworkVersionFromPackage": "@openelement/element",
     "frameworkHomeURL": "https://openelement.org",
     "language": "TypeScript",
-    "repoURL": "https://github.com/open-element/openelement",
-    "issues": [
-      800,
-      801
-    ]
+    "repoURL": "https://github.com/open-element/openelement"
   },
   "scripts": {
     "dev": "vite build --watch",
@@ -20,13 +16,14 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@openelement/element": "1.0.0-alpha.4"
+    "@openelement/element": "1.0.0-alpha.19"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",
     "eslint": "10.7.0",
     "globals": "17.4.0",
     "typescript-eslint": "8.57.2",
-    "vite": "8.0.16"
+    "vite": "8.1.6",
+    "@openelement/compiler": "1.0.0-alpha.19"
   }
 }
