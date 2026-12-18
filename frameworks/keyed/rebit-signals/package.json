@@ -1,0 +1,24 @@
+{
+  "name": "js-framework-benchmark-rebit-signals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "rebitjs",
+    "frameworkHomeURL": "https://rebitjs.com/",
+    "repoURL": "https://github.com/rebitjs/rebit",
+    "language": "JavaScript",
+    "customURL": "/dist",
+    "issues": [1139]
+  },
+  "scripts": {
+    "dev": "vite",
+    "build-prod": "vite build"
+  },
+  "dependencies": {
+    "rebitjs": "0.2.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}
