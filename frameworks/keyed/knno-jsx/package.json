@@ -20,8 +20,8 @@
     "url": "https://github.com/krausest/js-framework-benchmark.git"
   },
   "dependencies": {
-    "@knno/jsx": "2.5.1",
-    "@knno/jsx-optimizer": "2.2.1"
+    "@knno/jsx": "2.7.7",
+    "@knno/jsx-optimizer": "2.2.8"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "16.0.3",
