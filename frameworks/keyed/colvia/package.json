@@ -1,0 +1,26 @@
+{
+  "name": "js-framework-benchmark-colvia",
+  "private": true,
+  "version": "0.1.0",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "colvia",
+    "frameworkHomeURL": "https://github.com/Mutefish0/colvia.js",
+    "customURL": "/dist",
+    "language": "TypeScript",
+    "repoURL": "https://github.com/Mutefish0/colvia.js"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build-prod": "vite build"
+  },
+  "dependencies": {
+    "@colvia/dom": "0.1.2",
+    "colvia": "0.1.2"
+  },
+  "devDependencies": {
+    "@colvia/compiler": "0.1.2",
+    "@colvia/vite-plugin": "0.1.2",
+    "vite": "6.4.6"
+  }
+}
