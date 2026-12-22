@@ -15,12 +15,12 @@
     "build-prod": "vite build"
   },
   "dependencies": {
-    "@colvia/dom": "0.1.2",
-    "colvia": "0.1.2"
+    "@colvia/dom": "0.1.3",
+    "colvia": "0.1.3"
   },
   "devDependencies": {
-    "@colvia/compiler": "0.1.2",
-    "@colvia/vite-plugin": "0.1.2",
+    "@colvia/compiler": "0.1.3",
+    "@colvia/vite-plugin": "0.1.3",
     "vite": "6.4.6"
   }
 }
