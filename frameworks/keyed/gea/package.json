@@ -1,0 +1,15 @@
+{
+  "name": "js-framework-benchmark-keyed-gea",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "@geajs/core",
+    "frameworkHomeURL": "https://github.com/dashersw/gea",
+    "repoURL": "https://github.com/dashersw/gea",
+    "language": "JavaScript"
+  },
+  "scripts": { "build-prod": "vite build" },
+  "dependencies": { "@geajs/core": "1.5.4" },
+  "devDependencies": { "@geajs/vite-plugin": "1.5.4", "vite": "8.0.10" }
+}
