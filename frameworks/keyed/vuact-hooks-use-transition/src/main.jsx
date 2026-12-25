@@ -1,3 +1,3 @@
 import 'vuact/setup-scheduler';
-import 'vuact-dom/register-dom-components';
+import 'vuact/setup-renderer';
 import '../../react-hooks-use-transition/src/main.jsx';
