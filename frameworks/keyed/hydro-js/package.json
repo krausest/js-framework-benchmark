@@ -1,6 +1,6 @@
 {
   "name": "js-framework-benchmark-hydro-js",
-  "version": "2.3.4",
+  "version": "2.5.0",
   "description": "hydro-js demo",
   "type": "module",
   "js-framework-benchmark": {
@@ -26,16 +26,17 @@
     "url": "https://github.com/krausest/js-framework-benchmark.git"
   },
   "dependencies": {
-    "hydro-js": "2.3.4"
+    "hydro-js": "2.5.0"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@swc/core": "1.16.32",
+    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
-    "hydro-js-integrations": "2.2.3",
-    "terser": "5.51.4",
-    "typescript": "7.0.2"
+    "hydro-js-integrations": "2.3.0",
+    "typescript": "7.1.2"
   },
   "allowScripts": {
-    "esbuild": true
+    "esbuild": true,
+    "@swc/core": true
   }
 }
