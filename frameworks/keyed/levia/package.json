@@ -1,7 +1,7 @@
 {
   "name": "js-framework-benchmark-levia",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "js-framework-benchmark": {
     "frameworkVersionFromPackage": "levia-js",
     "frameworkHomeURL": "https://github.com/Mutefish0/levia",
@@ -15,12 +15,12 @@
     "build-prod": "vite build"
   },
   "dependencies": {
-    "@levia/dom": "0.1.0",
-    "levia-js": "0.1.0"
+    "@levia/dom": "0.3.0",
+    "levia-js": "0.3.0"
   },
   "devDependencies": {
-    "@levia/compiler": "0.1.0",
-    "@levia/vite-plugin": "0.1.0",
+    "@levia/compiler": "0.3.0",
+    "@levia/vite-plugin": "0.3.0",
     "vite": "6.4.6"
   }
 }

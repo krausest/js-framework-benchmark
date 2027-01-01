@@ -1,5 +1,5 @@
 /** @jsxImportSource @levia/dom */
-import { List, useEffect, useList, useSource, type Reactive } from "levia-js";
+import { List, useEffect, useList, useState, type Reactive } from "levia-js";
 import { nextLabel } from "./data";
 
 function Button(props: { id: string; title: string; onClick: () => void }) {
@@ -21,11 +21,11 @@ function Row(props: {
   onSelect: (id: number) => void;
   onRemove: (id: number) => void;
 }) {
-  const label = useSource<string>(props.initialLabel);
+  const [label, setLabel] = useState<string>(props.initialLabel);
 
   useEffect(() => {
     if (props.updateTick > 0 && props.index % 10 === 0) {
-      label.next = label + " !!!";
+      setLabel(label + " !!!");
     }
   }, [props.updateTick]);
 
@@ -47,18 +47,18 @@ function Row(props: {
 
 export function App() {
   const rows = useList<{ label: string }>();
-  const selected = useSource<number>(-1);
-  const updateTick = useSource<number>(0);
+  const [selected, setSelected] = useState<number>(-1);
+  const [updateTick, setUpdateTick] = useState<number>(0);
 
   const appendData = (count: number) => {
     for (let i = 0; i < count; i++) rows.add({ label: nextLabel() });
   };
 
-  const run = () => { rows.clear(); selected.next = -1; appendData(1000); };
-  const runLots = () => { rows.clear(); selected.next = -1; appendData(10000); };
+  const run = () => { rows.clear(); setSelected(-1); appendData(1000); };
+  const runLots = () => { rows.clear(); setSelected(-1); appendData(10000); };
   const add = () => appendData(1000);
-  const clear = () => { rows.clear(); selected.next = -1; };
-  const update = () => { updateTick.next = updateTick + 1; };
+  const clear = () => { rows.clear(); setSelected(-1); };
+  const update = () => { setUpdateTick(updateTick + 1); };
   const swapRows = () => {
     if (rows.length > 998) rows.swap(rows.at(1)!.id, rows.at(998)!.id);
   };
@@ -90,7 +90,7 @@ export function App() {
                 index={index}
                 updateTick={updateTick}
                 selected={selected}
-                onSelect={(id: number) => { selected.next = id; }}
+                onSelect={(id: number) => { setSelected(id); }}
                 onRemove={rows.remove}
               />
             )}
