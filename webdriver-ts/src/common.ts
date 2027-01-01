@@ -184,6 +184,20 @@ export async function initializeFrameworks(
   return frameworks;
 }
 
+/**
+ * Fails if a framework requested on the command line is unknown to the server.
+ * Otherwise a typo or a missing package-lock.json would result in a successful run that checked nothing.
+ */
+export function checkAllFrameworksFound(requested: string[], found: FrameworkData[]) {
+  const foundNames = new Set(found.map((f) => `${f.keyed ? "keyed" : "non-keyed"}/${f.name}`));
+  const missing = requested.map(String).filter((name) => !foundNames.has(name));
+  if (missing.length > 0) {
+    throw new Error(
+      `Framework(s) not found by the server: ${missing.join(", ")}. Check the name and that package.json and package-lock.json exist.`
+    );
+  }
+}
+
 export const wait = (delay = 1000) => {
   console.log(`Waiting for ${delay} ms`);
   if (delay === 0) return Promise.resolve();

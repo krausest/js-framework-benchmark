@@ -11,10 +11,21 @@ import {
   rebuildAllFrameworks,
   rebuildSingleFramework,
   checkStatus,
+  ensureLockfile,
+  printChangedFrameworks,
+  mergeZip,
+  initManifest,
 } from "./cli/index.js";
 import { updateOneFramework } from "./cli/update-frameworks.js";
 
-program.command("zip").description("Create a zip archive of frameworks").action(createFrameworkZipArchive);
+program
+  .command("zip")
+  .description("Create a zip archive of frameworks")
+  .option("--framework <framework>", "zip only this framework, e.g. keyed/vue")
+  .option("--output <file>", "", "build.zip")
+  .action((options) => {
+    createFrameworkZipArchive(options);
+  });
 
 program.command("copy").description("Copy project to dist directory").action(copyProjectToDist);
 
@@ -92,5 +103,39 @@ program
   .action(async (options) => {
     await checkStatus({ types: options.type, output: options.output });
   });
+
+program
+  .command("ensure-lockfile")
+  .argument("<framework>", "e.g. keyed/vue")
+  .description("Create package-lock.json if it's missing or can't be used by npm ci")
+  .action(ensureLockfile);
+
+program
+  .command("changed-frameworks")
+  .description("Print the frameworks that must be built as a JSON array")
+  .option("--ref <ref>", "", "HEAD")
+  .option("--base <ref>", "frameworks that differ from this commit")
+  .option("--build-zip <file>", "frameworks that are outdated in this build.zip")
+  .option("--frameworks <frameworks>", 'explicit list or "all"')
+  .action(printChangedFrameworks);
+
+program
+  .command("merge-zip")
+  .description("Update build.zip with the results of the build jobs")
+  .requiredOption("--build-zip <file>", "previous build.zip")
+  .requiredOption("--output <file>")
+  .option("--ref <ref>", "", "HEAD")
+  .option("--parts <dir>", "directory with the artifacts of the build jobs")
+  .option("--planned <json>", "JSON array of the frameworks that should have been built", "[]")
+  .option("--notes <file>", "write release notes to this file")
+  .action(mergeZip);
+
+program
+  .command("init-manifest")
+  .description("Add the manifest to a build.zip created by the zip command (one-time migration)")
+  .requiredOption("--build-zip <file>")
+  .requiredOption("--output <file>")
+  .option("--ref <ref>", "", "HEAD")
+  .action(initManifest);
 
 program.parse();

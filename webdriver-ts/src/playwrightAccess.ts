@@ -93,6 +93,7 @@ export async function checkCountForSelector(page: Page, selector: string, expect
 
 function browserPath(benchmarkOptions: BenchmarkOptions) {
   if (benchmarkOptions.chromeBinaryPath) return benchmarkOptions.chromeBinaryPath;
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   if (process.platform == "darwin") {
     return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
   } else if (process.platform == "linux") {

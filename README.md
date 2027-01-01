@@ -99,6 +99,8 @@ and put the build.zip into the js-framework-benchmark directory and unzip the pr
 ```
 unzip build.zip
 ```
+If you want to use the current master instead of a release download the build.zip from the [build-current](https://github.com/krausest/js-framework-benchmark/releases/tag/build-current) release. It's updated automatically after each change of a framework (see [docs/BUILD.md](docs/BUILD.md)).
+
 You're now ready to start the http-server. Let the server run in the background
 ```
 npm start
@@ -558,6 +560,7 @@ Contributions are very welcome. Please use the following rules:
 - Webdriver-ts must be able to run the perf tests for the contribution. This means that all buttons (like "Create 1,000 rows") must have the correct id e.g. like in vanillajs. Using shadow DOM is a real pain for webdriver. The closer you can get to polymer the higher the chances I can make that contribution work.
 - Don't change the ids in the index.html, since the automated benchmarking relies on those ids.
 - Please push only files in your framework folder (not index.html or results.json)
+- Please commit the package-lock.json. It must match package.json and use only https://registry.npmjs.org. If it's missing the pull request check creates one and attaches it to the workflow run.
 - **Please make sure your implementation is validated by the test tool.** cd to the root directory and perform a check  `npm run rebuild-ci keyed/[FrameworkName]`. It'll print an error if your framework doesn't build, the benchmark can't be run or behaves other as specified. It'll print a big ERROR explaining if it isn't happy with the implementation. Some common errors include:
   - Your package.json is missing some required fields
   - Incorrect classification (Keyed/NonKeyed)

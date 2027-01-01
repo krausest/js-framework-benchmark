@@ -1,0 +1,123 @@
+name: Build and check a framework
+description: >
+  Runs rebuild-ci for a single framework and uploads the files for build.zip as artifact build-<type>__<name>.
+  Executes untrusted code, so it must only be used in jobs without write permissions and secrets.
+
+inputs:
+  framework:
+    description: e.g. keyed/vue
+    required: true
+  create-lockfile:
+    description: Create a missing or unusable package-lock.json and upload it as an artifact instead of failing
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare environment
+      shell: bash
+      env:
+        FRAMEWORK: ${{ inputs.framework }}
+      run: |
+        [[ "$FRAMEWORK" =~ ^(keyed|non-keyed)/[A-Za-z0-9_.-]+$ ]] || { echo "::error::Invalid framework name"; exit 1; }
+        {
+          echo "ARTIFACT_SUFFIX=${FRAMEWORK//\//__}"
+          echo "npm_config_legacy_peer_deps=true"
+          echo "NG_CLI_ANALYTICS=ci"
+          echo "CHROME_PATH=/usr/bin/google-chrome"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64"
+          echo "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1"
+          echo "CHROMEDRIVER_SKIP_DOWNLOAD=true"
+        } >> "$GITHUB_ENV"
+        echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+        google-chrome --version
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
+
+    - name: Install benchmark tools
+      shell: bash
+      run: |
+        npm ci
+        npm run install-webdriver-ts
+
+    - name: Check package-lock.json
+      id: lockfile
+      if: inputs.create-lockfile == 'true'
+      shell: bash
+      env:
+        FRAMEWORK: ${{ inputs.framework }}
+      run: node cli.js ensure-lockfile "$FRAMEWORK"
+
+    # Uploaded before the build, such that the build can't tamper with it
+    - name: Upload created package-lock.json
+      if: steps.lockfile.outputs.regenerated == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: package-lock-${{ env.ARTIFACT_SUFFIX }}
+        path: frameworks/${{ inputs.framework }}/package-lock.json
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 30
+
+    # An environment variable instead of an output, since it must be available if the build fails
+    - name: Remember created package-lock.json
+      if: steps.lockfile.outputs.regenerated == 'true'
+      shell: bash
+      env:
+        REASON: ${{ steps.lockfile.outputs.reason }}
+      run: |
+        echo "LOCKFILE_CREATED=true" >> "$GITHUB_ENV"
+        echo "Created a new package-lock.json: $REASON" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Start server
+      shell: bash
+      run: |
+        nohup npm start > "$RUNNER_TEMP/server.log" 2>&1 &
+        for _ in $(seq 60); do
+          if curl -sf http://localhost:8080/ls > /dev/null; then exit 0; fi
+          sleep 1
+        done
+        cat "$RUNNER_TEMP/server.log"
+        echo "::error::The server didn't start"
+        exit 1
+
+    - name: Build and check
+      shell: bash
+      env:
+        FRAMEWORK: ${{ inputs.framework }}
+      run: npm run rebuild-ci "$FRAMEWORK"
+
+    - name: Report modified files
+      shell: bash
+      env:
+        FRAMEWORK: ${{ inputs.framework }}
+      run: |
+        files=$(git diff --name-only -- "frameworks/$FRAMEWORK" ":!frameworks/$FRAMEWORK/package-lock.json")
+        if [ -n "$files" ]; then
+          echo "::warning::The build of $FRAMEWORK modifies committed files, see the summary"
+          {
+            echo "### $FRAMEWORK: the build modifies committed files"
+            echo "These files must be committed, otherwise an outdated version might be benchmarked:"
+            echo '```'
+            echo "$files"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Create zip
+      shell: bash
+      env:
+        FRAMEWORK: ${{ inputs.framework }}
+      run: node cli.js zip --framework "$FRAMEWORK" --output "$RUNNER_TEMP/framework.zip"
+
+    - name: Upload zip
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: build-${{ env.ARTIFACT_SUFFIX }}
+        path: ${{ runner.temp }}/framework.zip
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 7
