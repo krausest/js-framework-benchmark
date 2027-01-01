@@ -19,6 +19,6 @@
     "start-prod": "thane serve --prod --entry ./main.ts --out ./dist --assets ./assets --html ./index.html --base /frameworks/keyed/thane/dist/"
   },
   "dependencies": {
-    "thane": "0.4.0"
+    "thane": "0.7.0"
   }
 }
