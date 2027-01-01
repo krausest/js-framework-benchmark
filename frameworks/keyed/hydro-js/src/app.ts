@@ -1,4 +1,5 @@
-import { reactive, getValue, ternary, $, view, setReuseElements, unset, onCleanup, setGlobalSchedule } from "hydro-js";
+import { reactive, unset } from "hydro-js/reactivity";
+import { keyedRecords } from "hydro-js/compiled";
 import { Row, type RowData } from "./row";
 
 const ADJECTIVES = [
@@ -64,65 +65,50 @@ function random(max: number) {
   return (Math.random() * max) | 0;
 }
 
-setGlobalSchedule(false);
-setReuseElements(false);
-$("#run")!.addEventListener("click", run);
-$("#runlots")!.addEventListener("click", runLots);
-$("#add")!.addEventListener("click", add);
-$("#update")!.addEventListener("click", update);
-$("#clear")!.addEventListener("click", clear);
-$("#swaprows")!.addEventListener("click", swapRows);
-
-const data = reactive<RowData[]>([]);
 const selected = reactive(-1);
-
-view("tbody", data, (item, index) => {
-  const className = ternary((val: number) => val === item.id, "danger", "", selected);
-  const tr = Row({
-    row: data[index],
-    id: item.id,
-    label: data[index].label,
-    className,
-    select: () => selected(item.id),
-    remove: () => remove(item.id),
-  });
-  onCleanup(unset, tr, className);
-  return tr;
+const rows = keyedRecords<RowData, number>(document.querySelector("tbody")!, {
+  key: (item) => item.id,
+  selection: { value: selected, className: "danger" },
+  render: (field, id) =>
+    Row(
+      field,
+      id,
+      () => selected(id),
+      () => remove(id)
+    ),
 });
 
-function add() {
-  data((prev: typeof data) => [...prev, ...buildData(1000)]);
-}
-function run() {
-  selected(null);
-  data(buildData(1000));
-}
-function runLots() {
-  selected(null);
-  data(buildData(10000));
-}
-function clear() {
-  data([]);
-  selected(null);
-}
-function update() {
-  const rows = getValue(data);
-  let index = 0;
-  while (index < rows.length) {
-    data[index].label.setter((label: string) => label + " !!!");
-    index += 10;
-  }
-}
-function swapRows() {
-  data((prev: typeof data) => {
-    if (prev.length > 998) {
-      [prev[1], prev[998]] = [prev[998], prev[1]];
-    }
-  });
-}
 function remove(id: number) {
-  const index = getValue(data).findIndex((row: RowData | null) => row?.id === id);
-  data((curr: typeof data) => {
-    curr[index] = null;
-  });
+  rows.remove(id);
 }
+
+function clear() {
+  selected(-1);
+  rows.clear();
+}
+
+document.querySelector("#run")!.addEventListener("click", () => {
+  clear();
+  rows.append(buildData(1000));
+});
+document.querySelector("#runlots")!.addEventListener("click", () => {
+  clear();
+  rows.append(buildData(10000));
+});
+document.querySelector("#add")!.addEventListener("click", () => rows.append(buildData(1000)));
+document.querySelector("#update")!.addEventListener("click", () => {
+  for (let index = 0; index < rows.length; index += 10) {
+    const row = rows.at(index);
+    rows.replace(index, { ...row, label: row.label + " !!!" });
+  }
+});
+document.querySelector("#clear")!.addEventListener("click", clear);
+document.querySelector("#swaprows")!.addEventListener("click", () => {
+  if (rows.length > 998) rows.swap(1, 998);
+});
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) {
+    rows.dispose();
+    unset(selected);
+  }
+});

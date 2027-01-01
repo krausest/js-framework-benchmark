@@ -1,4 +1,5 @@
-import { h, type reactive } from "hydro-js";
+import { h } from "hydro-js";
+import type { RecordFields } from "hydro-js/compiled";
 
 declare global {
   namespace JSX {
@@ -9,18 +10,11 @@ declare global {
 }
 
 export type RowData = { id: number; label: string };
-type RowProps = {
-  row: ReturnType<typeof reactive<RowData>>;
-  id: number;
-  label: ReturnType<typeof reactive<string>>;
-  className: ReturnType<typeof reactive<string>>;
-  select: () => void;
-  remove: () => void;
-};
 
-export function Row({ row, id, label, className, select, remove }: RowProps) {
+export function Row(field: RecordFields<RowData>, id: number, select: () => void, remove: () => void) {
+  const label = field("label");
   return (
-    <tr class={className} bind={row}>
+    <tr>
       <td class="col-md-1">{id}</td>
       <td class="col-md-4">
         <a onclick={select}>{label}</a>
