@@ -8,9 +8,9 @@
   "js-framework-benchmark": {
     "customURL": "/dist/",
     "frameworkVersionFromPackage": "thane",
-    "frameworkHomeURL": "https://github.com/timlouw/thane",
+    "frameworkHomeURL": "https://thanejs.dev",
     "language": "TypeScript",
-    "repoURL": "https://github.com/timlouw/thane"
+    "repoURL": "https://github.com/thanejs/thane"
   },
   "scripts": {
     "build": "thane build --entry ./main.ts --out ./dist --assets ./assets --html ./index.html --base /frameworks/keyed/thane/dist/",
@@ -19,6 +19,6 @@
     "start-prod": "thane serve --prod --entry ./main.ts --out ./dist --assets ./assets --html ./index.html --base /frameworks/keyed/thane/dist/"
   },
   "dependencies": {
-    "thane": "0.2.0"
+    "thane": "0.7.0"
   }
 }
