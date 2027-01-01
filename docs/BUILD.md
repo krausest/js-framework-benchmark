@@ -22,7 +22,7 @@ started manually with the number of the pull request and is billed to the Copilo
 gh workflow run review.yml -f number=2199
 ```
 
-`node cli.js review-context` collects the changes, a comparison of the lockfiles and the npm and GitHub metadata. Copilot
+`node cli.js review-context` collects the changes, a comparison of the lockfiles and the metadata of npm and the source repositories. Copilot
 can only read these files. No code of the pull request is executed. Nevertheless a pull request can contain text that
 influences the model, so the report doesn't replace your own decision.
 

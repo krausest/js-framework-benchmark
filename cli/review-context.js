@@ -163,8 +163,64 @@ async function fetchJSON(url) {
   return response.json();
 }
 
+/** @type {Record<string, (path: string) => string>} */
+const REPOSITORY_APIS = {
+  "github.com": (path) => `https://api.github.com/repos/${path}`,
+  "gitlab.com": (path) => `https://gitlab.com/api/v4/projects/${encodeURIComponent(path)}`,
+  "gitee.com": (path) => `https://gitee.com/api/v5/repos/${path}`,
+  "codeberg.org": (path) => `https://codeberg.org/api/v1/repos/${path}`,
+};
+
 /**
- * Looks up a package in the npm registry and its repository on GitHub.
+ * @param {string} url - e.g. git+https://github.com/vuejs/core.git, gitlab:owner/name or owner/name for GitHub
+ * @returns {{host: string, path: string} | undefined} undefined if the host isn't supported
+ */
+function parseRepositoryURL(url) {
+  const full = url
+    .trim()
+    .replace(/^(github|gitlab):(?!\/)/, "$1.com/")
+    .replace(/^([\w-]+\/[\w.-]+)$/, "github.com/$1");
+  const match = /^(?:[a-z+]+:\/\/)?(?:[\w.-]+@)?(?:www\.)?([a-z.]+)[/:]([^?#]+)/i.exec(full);
+  const host = match?.[1].toLowerCase() ?? "";
+  if (!match || !Object.hasOwn(REPOSITORY_APIS, host)) return undefined;
+
+  // GitLab has nested groups and separates them from paths in the repository with /-/
+  const segments = match[2]
+    .replace(/\/-\/.*$/, "")
+    .split("/")
+    .filter(Boolean);
+  const path = (host === "gitlab.com" ? segments : segments.slice(0, 2)).map((segment) =>
+    segment.replace(/\.git$/, "")
+  );
+  if (path.length < 2 || path.some((segment) => !/^[\w.-]+$/.test(segment) || /^\.*$/.test(segment))) return undefined;
+  return { host, path: path.join("/") };
+}
+
+/**
+ * Checks whether there's a public source repository.
+ * @param {unknown} url
+ */
+async function lookupRepository(url) {
+  if (typeof url !== "string" || !url) return "not specified";
+  const repository = parseRepositoryURL(url);
+  if (!repository) return { url, error: "unsupported host or invalid URL" };
+  try {
+    const data = await fetchJSON(REPOSITORY_APIS[repository.host](repository.path));
+    if (!data || data.private || (data.visibility && data.visibility !== "public")) return { url, public: false };
+    return {
+      url,
+      public: true,
+      name: data.full_name ?? data.path_with_namespace,
+      created: data.created_at,
+      archived: data.archived ?? undefined,
+    };
+  } catch (error) {
+    return { url, error: String(error instanceof Error ? error.message : error) };
+  }
+}
+
+/**
+ * Looks up a package in the npm registry and its source repository.
  * @param {string} name
  * @param {string | undefined} version - exact version, if known
  */
@@ -186,24 +242,8 @@ async function lookupPackage(name, version) {
       firstPublished: npm.time?.created,
       latestVersion: npm["dist-tags"]?.latest,
       installScripts: scripts.filter((script) => ["preinstall", "install", "postinstall"].includes(script)),
-      repositoryURL,
-      /** @type {any} */ github: undefined,
+      repository: await lookupRepository(repositoryURL),
     };
-
-    const slug = /^(?:.*github\.com[/:]|github:)?([\w.-]+\/[\w.-]+?)(?:\.git)?(?:[/#].*)?$/.exec(
-      repositoryURL ?? ""
-    )?.[1];
-    if (slug) {
-      const github = await fetchJSON(`https://api.github.com/repos/${slug}`);
-      result.github = github
-        ? {
-            name: github.full_name,
-            created: github.created_at,
-            archived: github.archived,
-            stars: github.stargazers_count,
-          }
-        : "not found";
-    }
     return result;
   } catch (error) {
     return { error: String(error instanceof Error ? error.message : error) };
@@ -239,6 +279,7 @@ async function collectFrameworkFacts(commit, base, directory) {
     lockfile: compareLockfiles(lockfile, readJSON(base, `${directory}/package-lock.json`)),
     // The library and all new or updated direct dependencies
     packages,
+    declaredRepository: await lookupRepository(packageJSON?.["js-framework-benchmark"]?.repoURL),
   };
 }
 

@@ -14,7 +14,9 @@ If the current directory contains a `facts.json` created by `node cli.js review-
 - `files/`: complete content of the affected implementations as of the PR. Report file references without the prefix `files/`.
 - `facts.json`:
   - `implementations.<root>.lockfile`: comparison of `package-lock.json` with the base. Use it for the lockfile checks. `newAliases` are packages that are installed under the name of another package, which can hide a malicious one.
-  - `implementations.<root>.packages`: npm and GitHub metadata of the rendering library and of all new or updated direct dependencies. An `error` means that the lookup failed, report it as an incomplete check.
+  - `implementations.<root>.packages`: npm metadata of the rendering library and of all new or updated direct dependencies. `repository` is the source repository named by npm.
+  - `implementations.<root>.declaredRepository`: the repository named by `repoURL` in `package.json`.
+  - For repositories `public: false` means that there's no public repository at that URL. An `error` means that the lookup failed or that the host isn't supported, report it as an incomplete check.
   - `check`: result of the workflow "Check pull request". If it has already run, report its result under `Next step` instead of recommending to approve it.
   - `skippedFiles`: files missing in `files/`. Report them under `Limitations`.
 
@@ -96,8 +98,13 @@ Allowed checks are read-only inspection of PR metadata, Git history and diffs, s
     "frameworkHomeURL", "language" and "repoURL". It may contain a "customURL" and it must contain either "frameworkVersionFromPackage" or "frameworkVersion". If framework is hosted on npm (i.e. most JS frameworks) frameworkVersionFromPackage must be used. 
     Report missing entries as WARN.
     It also may contain a list of notes in the property "issues". You must use this propery in the checks below. 
-5. Identify the rendering library from the implementation's imports and dependency declarations. Verify that its package is available from the npm registry and that the project has a corresponding GitHub repository. Prefer registry metadata and the repository itself over only trusting a homepage field in `package.json`. If either source is unavailable or the package-to-repository relationship cannot be confirmed, report a warning and include what was checked. But keep in mind that most frameworks in this benchmark are new packages that are rarely used. This alone deserves no warning as long as they are on npm and github.
-6. Perform a supply-chain-focused security review of added or changed dependencies and lockfile entries. Check for suspicious or lookalike package names, unexpected registry or Git/file/HTTP dependency sources, repository or publisher metadata mismatches, unexpected lifecycle scripts in newly introduced packages, integrity or resolved-URL anomalies, and unrelated lockfile churn. Suspected malicious packages are inacceptable and require changes. Ordinary dependency vulnerabilities, including severe vulnerabilities, do not matter for this benchmark unless they provide evidence of a supply-chain attack. Dependency version ranges are accepted: do not report them as findings, classify them as warnings, or let them affect any check status or verdict. Report other findings, but do *not* run automatic fixes, bump versions, add packages, or rewrite lockfiles on your own decision. Remember what I said about new frameworks and new packages.
+5. Identify the rendering library from the implementation's imports and dependency declarations. Verify that its package is available from the npm registry and that the project has a corresponding public source repository. GitHub, GitLab, Gitee, Codeberg and other public hosts are equally fine. Prefer registry metadata and the repository itself over only trusting a homepage field in `package.json`. Report this check as follows and include what was checked:
+   - `FAIL` if the library has no public source repository. This applies to new implementations and to updates.
+   - `WARN` if the library isn't available from npm, if the package-to-repository relationship cannot be confirmed, or if a lookup failed. A failed lookup doesn't prove that the package or repository is missing.
+   - `PASS` otherwise, also for implementations that use no rendering library, such as vanillajs.
+
+   It's the purpose of this benchmark to include new and rarely used frameworks. So a recent first release or repository, few downloads or stars, a single maintainer or a PR created by the author of the framework are expected. Don't mention them in the report, neither as warning nor as information.
+6. Perform a supply-chain-focused security review of added or changed dependencies and lockfile entries. Check for suspicious or lookalike package names, unexpected registry or Git/file/HTTP dependency sources, repository or publisher metadata mismatches, unexpected lifecycle scripts in newly introduced packages, integrity or resolved-URL anomalies, and unrelated lockfile churn. Suspected malicious packages are inacceptable and require changes. Ordinary dependency vulnerabilities, including severe vulnerabilities, do not matter for this benchmark unless they provide evidence of a supply-chain attack. Dependency version ranges are accepted: do not report them as findings, classify them as warnings, or let them affect any check status or verdict. Report other findings, but do *not* run automatic fixes, bump versions, add packages, or rewrite lockfiles on your own decision. That a package is new or rarely used is no finding, see step 5. It only matters together with actual evidence of an attack, such as a lookalike name.
 7. Take a look at the code. Inspect the complete source code of every affected implementation, not only the changed lines. Say whether an issue was introduced by the PR or already existed. There are same cases that should be reported. Here's a list of the issues and the description you should check:
 * "Note #1261": This implementation contains client side code to achieve better performance by using manual caching of (virtual) dom nodes.
 * "Note #801": Implementation uses explicit event delegation. This note (and it should be regarded as a note, not an issue) marks implementations that use explicit, i.e. manual, event delegation.
@@ -141,7 +148,7 @@ Then include this summary:
 File scope: PASS / WARN / FAIL / NOT RUN
 Package scripts: PASS / FAIL / NOT RUN
 Framework metadata: PASS / WARN / FAIL / NOT RUN
-Library availability: PASS / WARN / NOT RUN
+Library availability: PASS / WARN / FAIL / NOT RUN
 Supply-chain review: PASS / WARN / FAIL / NOT RUN
 Missing benchmark notes: list identifiers, or "none"
 Commands run: list commands and results
@@ -152,6 +159,6 @@ Verdict: PASS / PASS WITH WARNINGS / CHANGES REQUIRED
 Next step: If the verdict allows it, approve the workflow "Check pull request" on GitHub. It builds and checks all changed frameworks. List all relevant directories from the PR (e.g. keyed/framework1 keyed/framework2) and mention if package-lock.json is missing or points to some mirror: then the check creates one as an artifact that must be committed before merging.
 ```
 
-Use `CHANGES REQUIRED` for disallowed file scope, prohibited `preinstall` or `postinstall` scripts, suspected malicious dependencies, selective benchmark-operation RAF usage. Use `PASS WITH WARNINGS` for non-blocking provenance warnings, benchmark notes, all-operation RAF usage, or incomplete required static checks. Use `PASS` when every required static check passed and no warnings apply. Dynamic or runtime validation is outside this skill's scope and must not affect the verdict.
+Use `CHANGES REQUIRED` for disallowed file scope, prohibited `preinstall` or `postinstall` scripts, a library availability `FAIL`, suspected malicious dependencies, selective benchmark-operation RAF usage. Use `PASS WITH WARNINGS` for non-blocking provenance warnings, benchmark notes, all-operation RAF usage, or incomplete required static checks. Use `PASS` when every required static check passed and no warnings apply. Dynamic or runtime validation is outside this skill's scope and must not affect the verdict.
 
 Dependency version ranges alone never produce a finding or warning and never downgrade the verdict. The same applies to committed build output of implementations that aren't written in JavaScript or TypeScript.
