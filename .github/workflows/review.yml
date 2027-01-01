@@ -1,0 +1,77 @@
+name: Review pull request
+
+# Copilot reviews a pull request with the skill .agents/skills/review-pr. The report is written to the run summary.
+# The pull request is untrusted: Never execute code from it here. Workflow, script and skill are taken from master.
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Number of the pull request
+        required: true
+      model:
+        description: Model used by Copilot
+        default: claude-sonnet-5.6
+
+permissions:
+  contents: read
+
+env:
+  # eslint-plugin-react doesn't accept eslint 10 yet, so npm ci fails without this setting
+  npm_config_legacy_peer_deps: "true"
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      # Billed to the Copilot plan of the repository owner
+      copilot-requests: write
+    steps:
+      # The history is needed to find the commit the pull request is based on
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Collect data of the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ inputs.number }}
+        run: node cli.js review-context "$NUMBER" --output "$RUNNER_TEMP/review"
+      - name: Install Copilot CLI
+        run: npm install --global --ignore-scripts @github/copilot@1.0.129
+      # The pull request could contain instructions for the model. So it gets no tools besides reading the directory and
+      # no configuration from the pull request. That's why the directory isn't passed with --add-dir.
+      - name: Review
+        working-directory: ${{ runner.temp }}/review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          copilot --silent --model "$MODEL" --max-ai-credits 100 \
+            --available-tools=view,grep,glob --disable-builtin-mcps --disallow-temp-dir \
+            --no-custom-instructions --no-ask-user --no-auto-update \
+            --prompt "Review the pull request described in facts.json. Follow the instructions in SKILL.md, the section 'Prepared review directory' applies. Reply only with the final report in markdown." \
+            > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md"
+          grep -q "Verdict:" "$RUNNER_TEMP/report.md"
+      - name: Summary
+        env:
+          NUMBER: ${{ inputs.number }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          {
+            echo "## Review of pull request $NUMBER by Copilot ($MODEL)"
+            echo
+            echo "Created automatically, may contain errors. Commit: $(jq -r .pullRequest.commit "$RUNNER_TEMP/review/facts.json")"
+            echo
+            cat "$RUNNER_TEMP/report.md"
+          } >> "$GITHUB_STEP_SUMMARY"

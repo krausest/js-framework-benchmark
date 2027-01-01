@@ -13,6 +13,19 @@ If `package-lock.json` is missing, doesn't match `package.json` or refers to ano
 and builds with it. The check fails nevertheless, because the file must be committed before merging. It's attached to the
 run as `package-lock-<type>__<name>`.
 
+## Review: `.github/workflows/review.yml`
+
+Copilot reviews a pull request with the skill `.agents/skills/review-pr` and writes the report to the run summary. It's
+started manually with the number of the pull request and is billed to the Copilot plan of the repository owner:
+
+```
+gh workflow run review.yml -f number=2199
+```
+
+`node cli.js review-context` collects the changes, a comparison of the lockfiles and the npm and GitHub metadata. Copilot
+can only read these files. No code of the pull request is executed. Nevertheless a pull request can contain text that
+influences the model, so the report doesn't replace your own decision.
+
 ## Master: `.github/workflows/build.yml`
 
 1. `plan` compares the git tree hash of each framework with `build-manifest.json` in the previous `build.zip`.
@@ -42,6 +55,7 @@ If `build.zip` is missing in the release the workflow fails on purpose. Each run
 | `node cli.js zip --framework keyed/vue --output framework.zip` | Zips the build output of one framework                       |
 | `node cli.js merge-zip`                                        | Replaces frameworks in `build.zip`                           |
 | `node cli.js init-manifest`                                    | One-time migration of a `build.zip` created by `npm run zip` |
+| `node cli.js review-context 2199 --output review`              | Collects the data for the review of a pull request           |
 
 ## Requirements of the frameworks
 
