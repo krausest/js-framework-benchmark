@@ -93,6 +93,7 @@ chrome-mac-arm64-*
 python-analyze
 log.txt
 build.zip
+build-manifest.json
 
 #haskell
 dist-newstyle/

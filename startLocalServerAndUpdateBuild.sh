@@ -1,10 +1,7 @@
-# private file to copy the zip file from my VPS
+# Gets the latest build.zip, which is updated by .github/workflows/build.yml after each change on master
 set -e
 git pull
-echo "running zip on $VPS_HOST"
-ssh $VPS_HOST "bash -i -c 'cd js-framework-benchmark && npm run zip'"
-scp $VPS_HOST:/home/stefan/js-framework-benchmark/build.zip .
+gh release download build-current --repo krausest/js-framework-benchmark --pattern build.zip --clobber
 unzip -o build.zip
-ssh $VPS_HOST "ls -l js-framework-benchmark/build.zip"
 ls -l build.zip
 npm start

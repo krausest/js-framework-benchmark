@@ -1,0 +1,49 @@
+# How build.zip is created
+
+`build.zip` contains the build output of all frameworks. It's attached to the release
+[build-current](https://github.com/krausest/js-framework-benchmark/releases/tag/build-current) and updated incrementally
+by GitHub workflows. There's never a need to rebuild all frameworks.
+
+## Pull requests: `.github/workflows/pr-check.yml`
+
+Builds and checks each changed framework in a job of its own with `npm run rebuild-ci`. The jobs execute untrusted code,
+so they have neither secrets nor write permissions. Review the pull request before approving the workflow run.
+
+If `package-lock.json` is missing, doesn't match `package.json` or refers to another registry the check creates a new one
+and builds with it. The check fails nevertheless, because the file must be committed before merging. It's attached to the
+run as `package-lock-<type>__<name>`.
+
+## Master: `.github/workflows/build.yml`
+
+1. `plan` compares the git tree hash of each framework with `build-manifest.json` in the previous `build.zip`.
+2. `build` rebuilds and checks the outdated frameworks, one job for each.
+3. `publish` replaces them in `build.zip` and updates the release. All other frameworks are copied unchanged.
+
+If a build fails, `build.zip` keeps the previous build of that framework, the release notes list it as outdated and the
+run is marked as failed. It's repeated when the framework changes or when it's requested explicitly.
+
+The workflow can be started manually, e.g. to repeat a failed build:
+
+```
+gh workflow run build.yml -f frameworks="keyed/vue keyed/bau"
+```
+
+`frameworks=all` rebuilds everything, `publish=false` only tests the build without updating the release.
+
+If `build.zip` is missing in the release the workflow fails on purpose. Each run keeps a copy for 30 days as the artifact
+`full-build-zip`, which can be uploaded again with `gh release upload build-current build.zip`.
+
+## Commands
+
+| Command                                                        | Description                                                  |
+| -------------------------------------------------------------- | ------------------------------------------------------------ |
+| `node cli.js changed-frameworks`                               | Lists the frameworks to build                                |
+| `node cli.js ensure-lockfile keyed/vue`                        | Creates `package-lock.json` if `npm ci` can't use it         |
+| `node cli.js zip --framework keyed/vue --output framework.zip` | Zips the build output of one framework                       |
+| `node cli.js merge-zip`                                        | Replaces frameworks in `build.zip`                           |
+| `node cli.js init-manifest`                                    | One-time migration of a `build.zip` created by `npm run zip` |
+
+## Requirements of the frameworks
+
+The workflows use the node version from `.nvmrc`, Java 21 and Chrome on `ubuntu-24.04`. All other tools must be npm
+dependencies of the framework. `keyed/elm` doesn't fulfill that yet: it needs `elm-tooling`.

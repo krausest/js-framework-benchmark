@@ -69,7 +69,7 @@ This is a static review. Do not execute code from the PR or its dependencies, an
 - Do not launch a browser or use browser automation, including custom substitutes for the repository's validation tools.
 - Do not execute generated bundles or imported project modules.
 
-Allowed checks are read-only inspection of PR metadata, Git history and diffs, source files, manifests, and lockfiles; static text or structured-data queries; registry and repository metadata lookups; and Git diff hygiene checks such as `git diff --check`. Do not treat omitted dynamic validation as an incomplete check or warning. Leave runtime validation to the maintainer through the `Next step` command in the final report.
+Allowed checks are read-only inspection of PR metadata, Git history and diffs, source files, manifests, and lockfiles; static text or structured-data queries; registry and repository metadata lookups; and Git diff hygiene checks such as `git diff --check`. Do not treat omitted dynamic validation as an incomplete check or warning. Leave runtime validation to the GitHub workflow that the maintainer approves, see `Next step` in the final report.
 
 ## Review steps
 
@@ -133,7 +133,7 @@ Validation mode: STATIC ONLY
 Limitations: list incomplete required static checks, or "none"
 ERRORS: list the error which lead to the stopping the process if applicable.
 Verdict: PASS / PASS WITH WARNINGS / CHANGES REQUIRED
-Next step: `npm run rebuild` or `npm run rebuild-ci` list all relevant directories from the PR (e.g. keyed/framework1 non-keyed/framework2). use rebuild if the package-lock.json was not updated or points to some mirror and rebuild-ci otherwise.
+Next step: If the verdict allows it, approve the workflow "Check pull request" on GitHub. It builds and checks all changed frameworks. List all relevant directories from the PR (e.g. keyed/framework1 keyed/framework2) and mention if package-lock.json is missing or points to some mirror: then the check creates one as an artifact that must be committed before merging.
 ```
 
 Use `CHANGES REQUIRED` for disallowed file scope, prohibited `preinstall` or `postinstall` scripts, suspected malicious dependencies, selective benchmark-operation RAF usage. Use `PASS WITH WARNINGS` for non-blocking provenance warnings, benchmark notes, all-operation RAF usage, or incomplete required static checks. Use `PASS` when every required static check passed and no warnings apply. Dynamic or runtime validation is outside this skill's scope and must not affect the verdict.

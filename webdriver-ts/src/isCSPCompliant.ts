@@ -1,6 +1,6 @@
 import yargs from "yargs";
 import { checkElementContainsText, checkElementExists, clickElement, startBrowser } from "./playwrightAccess.js";
-import { config, FrameworkData, getPort, initializeFrameworks, BenchmarkOptions } from "./common.js";
+import { config, FrameworkData, checkAllFrameworksFound, getPort, initializeFrameworks, BenchmarkOptions } from "./common.js";
 
 let args: any = yargs(process.argv)
   .usage(
@@ -47,6 +47,7 @@ async function runBench(
   let matchesDirectoryArg = (directoryName: string) =>
     allArgs.length === 0 || allArgs.some((arg: string) => arg == directoryName);
   runFrameworks = await initializeFrameworks(benchmarkOptions, matchesDirectoryArg);
+  checkAllFrameworksFound(allArgs, runFrameworks);
   console.log("Frameworks that will be checked", runFrameworks.map((f) => f.fullNameWithKeyedAndVersion).join(" "));
 
   let allCorrect = true;
@@ -117,5 +118,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.log("Error in isKeyed", error);
+  console.log("Error in isCSPCompliant", error);
+  process.exit(1);
 });

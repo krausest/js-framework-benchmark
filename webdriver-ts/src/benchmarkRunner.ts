@@ -2,6 +2,7 @@ import yargs from "yargs";
 import {
   BenchmarkOptions,
   BenchmarkRunner,
+  checkAllFrameworksFound,
   config,
   ErrorAndWarning,
   FrameworkData,
@@ -375,6 +376,7 @@ async function main() {
   let matchesDirectoryArg = (directoryName: string) =>
     frameworkArgument.length === 0 || frameworkArgument.some((arg: string) => arg == directoryName);
   let frameworks = await initializeFrameworks(benchmarkOptions, matchesDirectoryArg);
+  checkAllFrameworksFound(frameworkArgument, frameworks);
   runFrameworks = frameworks.filter((f) => f.keyed || config.BENCHMARK_RUNNER !== BenchmarkRunner.WEBDRIVER_AFTERFRAME);
 
   if (args.type == "keyed") {

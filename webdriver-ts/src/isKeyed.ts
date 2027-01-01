@@ -1,6 +1,6 @@
 import yargs from "yargs";
 import { checkElementContainsText, checkElementExists, clickElement, startBrowser } from "./playwrightAccess.js";
-import { config, FrameworkData, getPort, initializeFrameworks, BenchmarkOptions } from "./common.js";
+import { config, FrameworkData, checkAllFrameworksFound, getPort, initializeFrameworks, BenchmarkOptions } from "./common.js";
 
 import * as R from "ramda";
 import { ElementHandle, Page } from "playwright";
@@ -255,6 +255,7 @@ async function runBench(
   let matchesDirectoryArg = (directoryName: string) =>
     frameworkArgument.length === 0 || frameworkArgument.some((arg: string) => arg == directoryName);
   runFrameworks = await initializeFrameworks(benchmarkOptions, matchesDirectoryArg);
+  checkAllFrameworksFound(frameworkArgument, runFrameworks);
   console.log("Frameworks that will be checked", runFrameworks.map((f) => f.fullNameWithKeyedAndVersion).join(" "));
 
   let allCorrect = true;
@@ -356,4 +357,5 @@ async function main() {
 
 main().catch((error) => {
   console.log("Error in isKeyed", error);
+  process.exit(1);
 });

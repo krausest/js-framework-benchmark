@@ -1,0 +1,148 @@
+name: Update build.zip
+
+# Rebuilds the frameworks that changed since the last run and replaces them in build.zip, which is attached to the
+# release "build-current". All other frameworks are copied from the previous build.zip.
+on:
+  push:
+    branches: [master]
+    paths: ["frameworks/**"]
+  workflow_dispatch:
+    inputs:
+      frameworks:
+        description: 'Frameworks to build, e.g. "keyed/vue keyed/bau", or "all". Empty: all outdated ones'
+        default: ""
+      publish:
+        description: Update build.zip in the release
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-current
+  queue: max
+
+env:
+  RELEASE: build-current
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.changes.outputs.sha }}
+      frameworks: ${{ steps.changes.outputs.frameworks }}
+      publish: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.publish) }}
+    steps:
+      # The explicit ref selects the latest commit instead of the one that triggered this maybe queued run
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Find outdated frameworks
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FRAMEWORKS: ${{ inputs.frameworks }}
+        run: |
+          if [ -n "$FRAMEWORKS" ]; then
+            frameworks=$(node cli.js changed-frameworks --frameworks "$FRAMEWORKS")
+          else
+            # Fails on purpose if there's no build.zip. Otherwise everything would be rebuilt.
+            gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --pattern build.zip --dir "$RUNNER_TEMP"
+            frameworks=$(node cli.js changed-frameworks --build-zip "$RUNNER_TEMP/build.zip")
+          fi
+          echo "frameworks=$frameworks" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Frameworks to build"
+            echo '```'
+            echo "$frameworks"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: ${{ matrix.framework }}
+    needs: plan
+    if: needs.plan.outputs.frameworks != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: ${{ fromJSON(needs.plan.outputs.frameworks) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/build-framework
+        with:
+          framework: ${{ matrix.framework }}
+
+  # The only job with write permissions. It must not execute code of the frameworks.
+  publish:
+    needs: [plan, build]
+    # Also runs if some builds failed: those frameworks keep their previous build
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.publish == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Download previous build.zip and build results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/old" "$RUNNER_TEMP/new" "$RUNNER_TEMP/parts"
+          gh release download "$RELEASE" --pattern build.zip --dir "$RUNNER_TEMP/old"
+          names=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --paginate --jq '.artifacts[].name')
+          # Not actions/download-artifact: it omits the directory with the artifact name if there's only one artifact
+          if grep -q '^build-' <<< "$names"; then
+            gh run download "$GITHUB_RUN_ID" --pattern 'build-*' --dir "$RUNNER_TEMP/parts"
+          fi
+      - name: Create new build.zip
+        id: merge
+        env:
+          PLANNED: ${{ needs.plan.outputs.frameworks }}
+        run: |
+          node cli.js merge-zip --build-zip "$RUNNER_TEMP/old/build.zip" --parts "$RUNNER_TEMP/parts" \
+            --planned "$PLANNED" --output "$RUNNER_TEMP/new/build.zip" --notes "$RUNNER_TEMP/notes.md"
+          unzip -tq "$RUNNER_TEMP/new/build.zip"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+      # Replacing a release asset isn't atomic, so keep a copy
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-build-zip
+          path: ${{ runner.temp }}/new/build.zip
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+      - name: Update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "$RELEASE" "$RUNNER_TEMP/new/build.zip" --clobber
+          gh release edit "$RELEASE" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Fail if a build result was rejected
+        if: steps.merge.outputs.rejected == 'true'
+        run: exit 1

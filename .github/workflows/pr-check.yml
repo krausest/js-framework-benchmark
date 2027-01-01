@@ -1,0 +1,84 @@
+name: Check pull request
+
+# Runs code from forks: Never use pull_request_target, secrets or write permissions here.
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      frameworks: ${{ steps.changes.outputs.frameworks }}
+    steps:
+      # The merge commit and its parents: HEAD^1 is the current master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Find changed frameworks
+        id: changes
+        run: |
+          frameworks=$(node cli.js changed-frameworks --base HEAD^1)
+          echo "frameworks=$frameworks" >> "$GITHUB_OUTPUT"
+          other=$(git diff --name-only HEAD^1 HEAD -- ':!frameworks')
+          {
+            echo "### Frameworks to check"
+            echo '```'
+            echo "$frameworks"
+            echo '```'
+            if [ -n "$other" ]; then
+              echo "### Changed files outside of frameworks/"
+              echo '```'
+              echo "$other"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$other" ]; then echo "::warning::The pull request changes files outside of frameworks/, see the summary"; fi
+
+  check:
+    name: ${{ matrix.framework }}
+    needs: plan
+    if: needs.plan.outputs.frameworks != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: ${{ fromJSON(needs.plan.outputs.frameworks) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and check
+        id: build
+        continue-on-error: true
+        uses: ./.github/actions/build-framework
+        with:
+          framework: ${{ matrix.framework }}
+          create-lockfile: "true"
+      - name: Result
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          if [ "$LOCKFILE_CREATED" = true ]; then
+            message="Build: $BUILD. But package-lock.json is missing or can't be used by npm ci. Please commit the package-lock.json attached to this run as artifact package-lock-${FRAMEWORK//\//__}."
+            echo "::error::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          [ "$BUILD" = success ]

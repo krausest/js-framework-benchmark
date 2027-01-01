@@ -39,5 +39,6 @@ export function rebuildSingleFramework({ frameworks, ci }) {
   } catch (error) {
     console.log("ERROR", error);
     console.log(`ERROR: Rebuilding  ${frameworks} was not successful`);
+    process.exit(1);
   }
 }
