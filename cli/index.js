@@ -9,5 +9,6 @@ export { rebuildSingleFramework } from "./rebuild-single-framework.js";
 export { checkStatus } from "./check-status.js";
 export { ensureLockfile } from "./ensure-lockfile.js";
 export { printChangedFrameworks, mergeZip, initManifest } from "./build-state.js";
+export { prepareIncremental } from "./prepare-incremental.js";
 export { createReviewContext } from "./review-context.js";
 export { createReviewComment } from "./review-comment.js";

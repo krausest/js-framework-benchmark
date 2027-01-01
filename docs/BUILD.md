@@ -49,6 +49,14 @@ gh workflow run build.yml -f frameworks="keyed/vue keyed/bau"
 If `build.zip` is missing in the release the workflow fails on purpose. Each run keeps a copy for 30 days as the artifact
 `full-build-zip`, which can be uploaded again with `gh release upload build-current build.zip`.
 
+## Incremental benchmark runs
+
+`node cli.js prepare-incremental` prepares the benchmark of all frameworks that were added or changed since the last
+commit with the message "incremental run". It downloads `build.zip` from the release, replaces the local builds of these
+frameworks and prints the command for the benchmark. `keyed/vanillajs` is always included as a reference.
+
+Commit the results with the message "incremental run" afterwards, since the next run starts from that commit.
+
 ## Commands
 
 | Command                                                        | Description                                                  |
@@ -58,6 +66,7 @@ If `build.zip` is missing in the release the workflow fails on purpose. Each run
 | `node cli.js zip --framework keyed/vue --output framework.zip` | Zips the build output of one framework                       |
 | `node cli.js merge-zip`                                        | Replaces frameworks in `build.zip`                           |
 | `node cli.js init-manifest`                                    | One-time migration of a `build.zip` created by `npm run zip` |
+| `node cli.js prepare-incremental`                              | Prepares the next incremental benchmark run                  |
 | `node cli.js review-context 2199 --output review`              | Collects the data for the review of a pull request           |
 | `node cli.js review-comment`                                   | Creates the comment from the report of Copilot               |
 

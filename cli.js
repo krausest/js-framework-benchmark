@@ -15,6 +15,7 @@ import {
   printChangedFrameworks,
   mergeZip,
   initManifest,
+  prepareIncremental,
   createReviewContext,
   createReviewComment,
 } from "./cli/index.js";
@@ -139,6 +140,15 @@ program
   .requiredOption("--output <file>")
   .option("--ref <ref>", "", "HEAD")
   .action(initManifest);
+
+program
+  .command("prepare-incremental")
+  .description("Prepare the benchmark of all frameworks that were added or changed since the last incremental run")
+  .option("--base <ref>", 'commit of the last run (default: last commit with the message "incremental run")')
+  .option("--build-zip <file>", "use this file instead of downloading it from the release")
+  .option("--list", "print only the command, don't download the builds")
+  .option("--skip-outdated", "leave out frameworks without a current build instead of failing")
+  .action(prepareIncremental);
 
 program
   .command("review-context")

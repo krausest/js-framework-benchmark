@@ -51,7 +51,7 @@ function git(args) {
  * @param {string} ref
  * @returns {Map<string, string>} e.g. "keyed/vue" => tree hash
  */
-function getFrameworkTrees(ref) {
+export function getFrameworkTrees(ref) {
   const split = (/** @type {Buffer} */ output) => output.toString("utf8").split("\0").filter(Boolean);
 
   const withPackageJSON = new Set(
@@ -79,7 +79,7 @@ function getFrameworkTrees(ref) {
  * @param {AdmZip} zip
  * @returns {Manifest}
  */
-function readManifest(zip) {
+export function readManifest(zip) {
   const entry = zip.getEntry(MANIFEST_NAME);
   if (!entry) throw new Error(`The zip contains no ${MANIFEST_NAME}. Use init-manifest to create it.`);
   return JSON.parse(entry.getData().toString("utf8"));
