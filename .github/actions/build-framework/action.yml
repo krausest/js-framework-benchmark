@@ -37,6 +37,13 @@ runs:
         node-version-file: .nvmrc
         package-manager-cache: false
 
+    # The CLI of some frameworks runs on Bun, e.g. thane, which requires exactly this version.
+    # No cache, since the jobs execute untrusted code that could tamper with it.
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version: 1.5.0
+        no-cache: true
+
     - name: Install benchmark tools
       shell: bash
       run: |

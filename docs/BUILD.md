@@ -63,5 +63,5 @@ If `build.zip` is missing in the release the workflow fails on purpose. Each run
 
 ## Requirements of the frameworks
 
-The workflows use the node version from `.nvmrc`, Java 21 and Chrome on `ubuntu-24.04`. All other tools must be npm
-dependencies of the framework. `keyed/elm` doesn't fulfill that yet: it needs `elm-tooling`.
+The workflows use the node version from `.nvmrc`, Bun 1.5.0, Java 21 and Chrome on `ubuntu-24.04`. All other tools must
+be npm dependencies of the framework. `keyed/elm` doesn't fulfill that yet: it needs `elm-tooling`.
