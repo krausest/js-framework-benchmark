@@ -6,7 +6,7 @@
     "frameworkVersionFromPackage": "@dartea/cli",
     "frameworkHomeURL": "https://github.com/jongleb/dartea",
     "repoURL": "https://github.com/jongleb/dartea",
-    "issues": [],
+    "issues": [1261],
     "language": "Elm"
   },
   "scripts": {
