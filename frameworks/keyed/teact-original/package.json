@@ -10,7 +10,8 @@
     "frameworkVersion": "1.0.0",
     "frameworkHomeURL": "https://github.com/Ajaxy/teact",
     "language": "JavaScript",
-    "repoURL": "https://github.com/Ajaxy/teact"
+    "repoURL": "https://github.com/Ajaxy/teact",
+    "issues": [1261]
   },
   "description": "Teact keyed benchmark demo",
   "devDependencies": {
