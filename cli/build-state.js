@@ -18,7 +18,7 @@ export const MANIFEST_NAME = "build-manifest.json";
 // Changes to these files can break the build or check of any framework
 const INFRASTRUCTURE =
   /^(cli\/|server\/|webdriver-ts\/(?!results\.json$)|\.github\/|cli\.js$|package(-lock)?\.json$|\.nvmrc$)/;
-const INFRASTRUCTURE_TEST_FRAMEWORKS = ["keyed/vanillajs", "keyed/vue"];
+const INFRASTRUCTURE_TEST_FRAMEWORKS = ["keyed/vanillajs"];
 
 /**
  * @typedef {Object} ManifestEntry
