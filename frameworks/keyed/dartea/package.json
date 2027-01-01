@@ -1,0 +1,28 @@
+{
+  "name": "js-framework-benchmark-dartea",
+  "version": "1.0.0",
+  "description": "Dartea demo, the same program as keyed/elm",
+  "js-framework-benchmark": {
+    "frameworkVersionFromPackage": "@dartea/cli",
+    "frameworkHomeURL": "https://github.com/jongleb/dartea",
+    "repoURL": "https://github.com/jongleb/dartea",
+    "issues": [1261],
+    "language": "Elm"
+  },
+  "scripts": {
+    "build-prod": "dartea make src/Main.elm --output dist/main.js --minify"
+  },
+  "keywords": [
+    "dartea",
+    "elm"
+  ],
+  "license": "ISC",
+  "homepage": "https://github.com/krausest/js-framework-benchmark",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/krausest/js-framework-benchmark.git"
+  },
+  "devDependencies": {
+    "@dartea/cli": "0.3.14"
+  }
+}
