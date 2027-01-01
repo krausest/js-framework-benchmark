@@ -38,11 +38,20 @@ runs:
         package-manager-cache: false
 
     # The CLI of some frameworks runs on Bun, e.g. thane, which requires exactly this version.
-    # No cache, since the jobs execute untrusted code that could tamper with it.
-    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-      with:
-        bun-version: 1.5.0
-        no-cache: true
+    # Not oven-sh/setup-bun, since the repository only allows actions created by GitHub.
+    # For an update take the checksum of bun-linux-x64.zip from SHASUMS256.txt of the Bun release.
+    - name: Install Bun
+      shell: bash
+      env:
+        BUN_VERSION: 1.5.0
+        BUN_SHA256: a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e
+      run: |
+        url="https://github.com/oven-sh/bun/releases/download/bun-v$BUN_VERSION/bun-linux-x64.zip"
+        curl -fsSL --retry 3 --output "$RUNNER_TEMP/bun.zip" "$url"
+        echo "$BUN_SHA256  $RUNNER_TEMP/bun.zip" | sha256sum --check
+        unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
+        "$RUNNER_TEMP/bun-linux-x64/bun" --version
+        echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
 
     - name: Install benchmark tools
       shell: bash
