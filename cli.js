@@ -15,6 +15,7 @@ import {
   printChangedFrameworks,
   mergeZip,
   initManifest,
+  createReviewContext,
 } from "./cli/index.js";
 import { updateOneFramework } from "./cli/update-frameworks.js";
 
@@ -137,5 +138,12 @@ program
   .requiredOption("--output <file>")
   .option("--ref <ref>", "", "HEAD")
   .action(initManifest);
+
+program
+  .command("review-context")
+  .argument("<number>", "number of the pull request")
+  .description("Collect everything needed to review a pull request with the skill review-pr. Executes no code from it")
+  .requiredOption("--output <dir>", "directory that will be created")
+  .action(createReviewContext);
 
 program.parse();
