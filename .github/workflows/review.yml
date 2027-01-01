@@ -1,16 +1,19 @@
 name: Review pull request
 
-# Copilot reviews a pull request with the skill .agents/skills/review-pr. The report is written to the run summary.
-# The pull request is untrusted: Never execute code from it here. Workflow, script and skill are taken from master.
+# Copilot reviews a pull request with the skill .agents/skills/review-pr and posts the report as a comment.
+# The pull request is untrusted: Never execute code from it here. Workflow, scripts and skill are taken from master.
 on:
+  # Not a job of pr-check.yml, since that has only a read-only token for pull requests from forks
+  workflow_run:
+    workflows: [Check pull request]
+    types: [completed]
   workflow_dispatch:
     inputs:
       number:
         description: Number of the pull request
         required: true
       model:
-        description: Model used by Copilot
-        default: claude-sonnet-5.6
+        description: Model used by Copilot, e.g. gpt-6.2-sol. Leave it empty for the default.
 
 permissions:
   contents: read
@@ -18,11 +21,58 @@ permissions:
 env:
   # eslint-plugin-react doesn't accept eslint 10 yet, so npm ci fails without this setting
   npm_config_legacy_peer_deps: "true"
+  MODEL: ${{ inputs.model || 'claude-sonnet-5.6' }}
 
 jobs:
+  find:
+    # Runs that wait for an approval are completed with the conclusion action_required
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      number: ${{ steps.find.outputs.number }}
+    steps:
+      - name: Find the pull request
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ inputs.number }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$COMMIT" ]; then
+            [[ "$NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Invalid pull request number"; exit 1; }
+            echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # workflow_run.pull_requests is empty for pull requests from forks
+          numbers=$(gh api --paginate "repos/$GH_REPO/pulls?state=open&base=master&per_page=100" \
+            --jq '.[] | select(.head.sha == env.COMMIT) | .number')
+          number=$(head -n 1 <<< "$numbers")
+          if [ -z "$number" ]; then
+            echo "::notice::No review: There's no open pull request with the commit $COMMIT. It was closed or has newer commits."
+            exit 0
+          fi
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[].filename')
+          if ! grep -q '^frameworks/' <<< "$files"; then
+            echo "::notice::No review: #$number changes no frameworks."
+            exit 0
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
   review:
+    needs: find
+    if: needs.find.outputs.number != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    concurrency:
+      group: review-${{ needs.find.outputs.number }}
+      cancel-in-progress: true
     permissions:
       contents: read
       pull-requests: read
@@ -44,8 +94,15 @@ jobs:
       - name: Collect data of the pull request
         env:
           GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ inputs.number }}
-        run: node cli.js review-context "$NUMBER" --output "$RUNNER_TEMP/review"
+          NUMBER: ${{ needs.find.outputs.number }}
+          CHECKED_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          node cli.js review-context "$NUMBER" --output "$RUNNER_TEMP/review"
+          commit=$(jq -r .pullRequest.commit "$RUNNER_TEMP/review/facts.json")
+          if [ -n "$CHECKED_COMMIT" ] && [ "$commit" != "$CHECKED_COMMIT" ]; then
+            echo "::error::The pull request has newer commits. They are reviewed after their check."
+            exit 1
+          fi
       - name: Install Copilot CLI
         run: npm install --global --ignore-scripts @github/copilot@1.0.129
       # The pull request could contain instructions for the model. So it gets no tools besides reading the directory and
@@ -54,24 +111,51 @@ jobs:
         working-directory: ${{ runner.temp }}/review
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          MODEL: ${{ inputs.model }}
         run: |
           copilot --silent --model "$MODEL" --max-ai-credits 100 \
             --available-tools=view,grep,glob --disable-builtin-mcps --disallow-temp-dir \
             --no-custom-instructions --no-ask-user --no-auto-update \
-            --prompt "Review the pull request described in facts.json. Follow the instructions in SKILL.md, the section 'Prepared review directory' applies. Reply only with the final report in markdown." \
+            --prompt "Review the pull request described in facts.json. Follow the instructions in SKILL.md, the section 'Prepared review directory' applies. Reply only with the final report in markdown. Its first line must be '## Review report', everything before that line is discarded." \
             > "$RUNNER_TEMP/report.md"
-          cat "$RUNNER_TEMP/report.md"
-          grep -q "Verdict:" "$RUNNER_TEMP/report.md"
-      - name: Summary
+          # The prefix prevents that the log interprets workflow commands in the report
+          sed 's/^/| /' "$RUNNER_TEMP/report.md"
+      - name: Create comment
         env:
-          NUMBER: ${{ inputs.number }}
-          MODEL: ${{ inputs.model }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          {
-            echo "## Review of pull request $NUMBER by Copilot ($MODEL)"
-            echo
-            echo "Created automatically, may contain errors. Commit: $(jq -r .pullRequest.commit "$RUNNER_TEMP/review/facts.json")"
-            echo
-            cat "$RUNNER_TEMP/report.md"
-          } >> "$GITHUB_STEP_SUMMARY"
+          node cli.js review-comment "$RUNNER_TEMP/report.md" --context "$RUNNER_TEMP/review" \
+            --model "$MODEL" --run-url "$RUN_URL" --output "$RUNNER_TEMP/comment.md"
+          cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comment
+          path: ${{ runner.temp }}/comment.md
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  # The only job that can write to the pull request. It handles neither Copilot nor the files of the pull request.
+  comment:
+    needs: [find, review]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Create or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.find.outputs.number }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name comment --dir "$RUNNER_TEMP/comment"
+          ids=$(gh api --paginate "repos/$GH_REPO/issues/$NUMBER/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- copilot-review -->"))) | .id')
+          id=$(head -n 1 <<< "$ids")
+          if [ -n "$id" ]; then
+            method=PATCH endpoint="repos/$GH_REPO/issues/comments/$id"
+          else
+            method=POST endpoint="repos/$GH_REPO/issues/$NUMBER/comments"
+          fi
+          gh api -X "$method" "$endpoint" -F body=@"$RUNNER_TEMP/comment/comment.md" --jq .html_url

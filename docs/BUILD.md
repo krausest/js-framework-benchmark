@@ -15,16 +15,19 @@ run as `package-lock-<type>__<name>`.
 
 ## Review: `.github/workflows/review.yml`
 
-Copilot reviews a pull request with the skill `.agents/skills/review-pr` and writes the report to the run summary. It's
-started manually with the number of the pull request and is billed to the Copilot plan of the repository owner:
+Copilot reviews a pull request with the skill `.agents/skills/review-pr` and posts the report as a comment. Later reviews
+update that comment. Each review is billed to the Copilot plan of the repository owner.
+
+It starts when `pr-check.yml` has finished, whether that succeeded or failed. Pull requests that change no frameworks are
+skipped. It can also be started manually, e.g. to review a suspicious pull request before approving the check:
 
 ```
 gh workflow run review.yml -f number=2199
 ```
 
-`node cli.js review-context` collects the changes, a comparison of the lockfiles and the metadata of npm and the source repositories. Copilot
-can only read these files. No code of the pull request is executed. Nevertheless a pull request can contain text that
-influences the model, so the report doesn't replace your own decision.
+`node cli.js review-context` collects the changes, a comparison of the lockfiles and the metadata of npm and the source
+repositories. Copilot can only read these files. No code of the pull request is executed. Nevertheless a pull request can
+contain text that influences the model, so the report doesn't replace your own decision.
 
 ## Master: `.github/workflows/build.yml`
 
@@ -56,6 +59,7 @@ If `build.zip` is missing in the release the workflow fails on purpose. Each run
 | `node cli.js merge-zip`                                        | Replaces frameworks in `build.zip`                           |
 | `node cli.js init-manifest`                                    | One-time migration of a `build.zip` created by `npm run zip` |
 | `node cli.js review-context 2199 --output review`              | Collects the data for the review of a pull request           |
+| `node cli.js review-comment`                                   | Creates the comment from the report of Copilot               |
 
 ## Requirements of the frameworks
 

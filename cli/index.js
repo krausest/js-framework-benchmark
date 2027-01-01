@@ -10,3 +10,4 @@ export { checkStatus } from "./check-status.js";
 export { ensureLockfile } from "./ensure-lockfile.js";
 export { printChangedFrameworks, mergeZip, initManifest } from "./build-state.js";
 export { createReviewContext } from "./review-context.js";
+export { createReviewComment } from "./review-comment.js";
