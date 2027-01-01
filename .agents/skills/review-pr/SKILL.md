@@ -138,6 +138,8 @@ Use these detection and reporting criteria:
 
 For each identifier, report the relevant file and line. Do not emit a note when its detection criterion is not met.
 
+"Note #1139" means that the implementation doesn't pass a strict content security policy. The workflow "Check pull request" verifies it and fails if it's missing or unnecessary. So accept it without further comment, and don't report it as missing.
+
 ## Final report
 
 Report findings first, ordered by severity, with file and line references. If there are no findings, state that explicitly. Also include this report whenever the review process should stop

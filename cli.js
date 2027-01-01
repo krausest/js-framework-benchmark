@@ -16,6 +16,7 @@ import {
   mergeZip,
   initManifest,
   createReviewContext,
+  createReviewComment,
 } from "./cli/index.js";
 import { updateOneFramework } from "./cli/update-frameworks.js";
 
@@ -145,5 +146,15 @@ program
   .description("Collect everything needed to review a pull request with the skill review-pr. Executes no code from it")
   .requiredOption("--output <dir>", "directory that will be created")
   .action(createReviewContext);
+
+program
+  .command("review-comment")
+  .argument("<report>", "file with the output of Copilot")
+  .description("Create the comment for a pull request from the report of Copilot")
+  .requiredOption("--context <dir>", "directory created by review-context")
+  .requiredOption("--model <name>", "model that created the report")
+  .requiredOption("--run-url <url>", "URL of the workflow run")
+  .requiredOption("--output <file>", "file that will be written")
+  .action(createReviewComment);
 
 program.parse();
