@@ -12,6 +12,10 @@ concurrency:
   group: pr-check-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  # eslint-plugin-react doesn't accept eslint 10 yet, so npm ci fails without this setting
+  npm_config_legacy_peer_deps: "true"
+
 jobs:
   plan:
     runs-on: ubuntu-24.04

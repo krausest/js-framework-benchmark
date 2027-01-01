@@ -25,6 +25,8 @@ concurrency:
 
 env:
   RELEASE: build-current
+  # eslint-plugin-react doesn't accept eslint 10 yet, so npm ci fails without this setting
+  npm_config_legacy_peer_deps: "true"
 
 jobs:
   plan:
