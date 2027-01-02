@@ -551,6 +551,7 @@ Please take a look at https://github.com/krausest/js-framework-benchmark/wiki/Pr
 
 Contributions are very welcome. Please use the following rules:
 
+- **A pull request must change either frameworks or infrastructure, never both.** Files in `frameworks/`, `broken-frameworks/` and `retired/` belong to frameworks. All other files are infrastructure, e.g. `webdriver-ts/`, `server/`, this README or the `.gitignore` in the root directory. The pull request check fails for a mix. Please split it into two pull requests in that case.
 - Name your directory frameworks/keyed/[FrameworkName]
 - The package.json in your directory must contain some important information see section 4.2 above.
 - Each contribution must be buildable by `npm install` and `npm run build-prod` command in the directory. What build-prod does is up to you. Often there's an `npm run dev` that creates a development build

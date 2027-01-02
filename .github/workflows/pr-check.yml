@@ -28,6 +28,28 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      # The rule is described in section 4.4 of README.md
+      - name: Check that frameworks and infrastructure aren't mixed
+        run: |
+          # With --no-renames a moved file counts for both directories
+          changed() { git diff --name-only --no-renames HEAD^1 HEAD -- "$@"; }
+          frameworks=$(changed frameworks broken-frameworks retired)
+          infrastructure=$(changed . ':!frameworks' ':!broken-frameworks' ':!retired')
+          if [ -z "$infrastructure" ]; then exit 0; fi
+          {
+            echo "### Changed infrastructure files"
+            echo "All files outside of frameworks/, broken-frameworks/ and retired/:"
+            echo '```'
+            echo "$infrastructure"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$frameworks" ]; then
+            message="The pull request changes frameworks and infrastructure files. Please remove the infrastructure files listed in the summary or move them to a pull request of their own."
+            echo "::error::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "::warning::The pull request changes infrastructure files, see the summary"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -38,20 +60,12 @@ jobs:
         run: |
           frameworks=$(node cli.js changed-frameworks --base HEAD^1)
           echo "frameworks=$frameworks" >> "$GITHUB_OUTPUT"
-          other=$(git diff --name-only HEAD^1 HEAD -- ':!frameworks')
           {
             echo "### Frameworks to check"
             echo '```'
             echo "$frameworks"
             echo '```'
-            if [ -n "$other" ]; then
-              echo "### Changed files outside of frameworks/"
-              echo '```'
-              echo "$other"
-              echo '```'
-            fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$other" ]; then echo "::warning::The pull request changes files outside of frameworks/, see the summary"; fi
 
   check:
     name: ${{ matrix.framework }}

@@ -9,6 +9,10 @@ by GitHub workflows. There's never a need to rebuild all frameworks.
 Builds and checks each changed framework in a job of its own with `npm run rebuild-ci`. The jobs execute untrusted code,
 so they have neither secrets nor write permissions.
 
+The check fails without building anything if a pull request changes both frameworks (`frameworks/`, `broken-frameworks/`
+or `retired/`) and infrastructure (all other files). If it only changes infrastructure, a warning is shown and
+`keyed/vanillajs` is built if the change could affect the builds.
+
 Whether the check starts automatically or waits for an approval depends on the repository setting "Approval for running
 fork pull request workflows from contributors" (Settings → Actions → General).
 
