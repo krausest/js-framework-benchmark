@@ -143,8 +143,8 @@ program
 
 program
   .command("prepare-incremental")
-  .description("Prepare the benchmark of all frameworks that were added or changed since the last incremental run")
-  .option("--base <ref>", 'commit of the last run (default: last commit with the message "incremental run")')
+  .description("Prepare the benchmark of all frameworks that were added or changed since the last benchmark run")
+  .option("--base <ref>", "commit of the last run (default: last commit that changed webdriver-ts/results.json)")
   .option("--build-zip <file>", "use this file instead of downloading it from the release")
   .option("--list", "print only the command, don't download the builds")
   .option("--skip-outdated", "leave out frameworks without a current build instead of failing")

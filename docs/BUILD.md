@@ -55,11 +55,13 @@ If `build.zip` is missing in the release the workflow fails on purpose. Each run
 
 ## Incremental benchmark runs
 
-`node cli.js prepare-incremental` prepares the benchmark of all frameworks that were added or changed since the last
-commit with the message "incremental run". It downloads `build.zip` from the release, replaces the local builds of these
-frameworks and prints the command for the benchmark. `keyed/vanillajs` is always included as a reference.
+`node cli.js prepare-incremental` prepares the benchmark of all frameworks that were added or changed since the last run,
+i.e. since the last commit that changed `webdriver-ts/results.json`. It downloads `build.zip` from the release, replaces
+the local builds of these frameworks and prints the command for the benchmark. `keyed/vanillajs` is always included as a
+reference.
 
-Commit the results with the message "incremental run" afterwards, since the next run starts from that commit.
+Commit the results before merging other pull requests. Frameworks that are merged between the run and that commit would be
+missing in the next run. If `results.json` was changed without a run, pass the commit of the last run with `--base`.
 
 ## Commands
 

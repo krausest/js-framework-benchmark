@@ -6,8 +6,8 @@ import path from "node:path";
 import { getFrameworkTrees, readManifest } from "./build-state.js";
 
 const BUILD_ZIP_URL = "https://github.com/krausest/js-framework-benchmark/releases/download/build-current/build.zip";
-// The commit with the results of a run has this message
-const RUN_MESSAGE = "^incremental run";
+// Updated by each run, whether it was an incremental one or a run of all frameworks
+const RESULTS_FILE = "webdriver-ts/results.json";
 // Always measured as a reference
 const REFERENCE = "keyed/vanillajs";
 
@@ -47,9 +47,9 @@ function extractFramework(zip, framework) {
 }
 
 /**
- * Prepares the benchmark of all frameworks that were added or changed since the last incremental run.
+ * Prepares the benchmark of all frameworks that were added or changed since the last run.
  * @param {Object} options
- * @param {string} [options.base] - commit of the last run. Default: the last commit with the message "incremental run"
+ * @param {string} [options.base] - commit of the last run. Default: the last commit that changed results.json
  * @param {string} [options.buildZip] - use this file instead of downloading it from the release
  * @param {boolean} [options.list] - print only the command
  * @param {boolean} [options.skipOutdated] - leave out frameworks without a current build instead of failing
@@ -59,8 +59,8 @@ export async function prepareIncremental({ base, buildZip, list, skipOutdated })
   const behind = Number(git(["rev-list", "--count", "HEAD..origin/master"]));
   if (behind > 0) throw new Error(`${behind} commit(s) of origin/master are missing. Run git pull first.`);
 
-  const lastRun = base ?? git(["log", "-1", "-i", "-E", `--grep=${RUN_MESSAGE}`, "--format=%H"]).trim();
-  if (!lastRun) throw new Error("There's no commit with the message 'incremental run'. Use --base.");
+  const lastRun = base ?? git(["log", "-1", "--format=%H", "--", RESULTS_FILE]).trim();
+  if (!lastRun) throw new Error(`There's no commit that changed ${RESULTS_FILE}. Use --base.`);
   console.log(`Last run: ${git(["log", "-1", "--date=short", "--format=%h %cd %s", lastRun, "--"]).trim()}`);
 
   const trees = getFrameworkTrees("HEAD");
