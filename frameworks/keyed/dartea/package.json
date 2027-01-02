@@ -1,12 +1,12 @@
 {
   "name": "js-framework-benchmark-dartea",
   "version": "1.0.0",
-  "description": "Dartea demo, the same program as keyed/elm",
+  "description": "Dartea demo, based on keyed/elm",
   "js-framework-benchmark": {
     "frameworkVersionFromPackage": "@dartea/cli",
     "frameworkHomeURL": "https://github.com/jongleb/dartea",
     "repoURL": "https://github.com/jongleb/dartea",
-    "issues": [1261],
+    "issues": [],
     "language": "Elm"
   },
   "scripts": {
@@ -23,6 +23,6 @@
     "url": "https://github.com/krausest/js-framework-benchmark.git"
   },
   "devDependencies": {
-    "@dartea/cli": "0.3.14"
+    "@dartea/cli": "0.3.17"
   }
 }

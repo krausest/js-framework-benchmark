@@ -128,39 +128,21 @@ viewRow : Bool -> Row -> Html Msg
 viewRow isSelected { id, label } =
     tr
         [ classList [ ( "danger", isSelected ) ] ]
-        [ td colMd1
+        [ td [ class "col-md-1" ]
             [ text (String.fromInt id) ]
-        , td colMd4
+        , td [ class "col-md-4" ]
             [ a [ onClick (Select id) ] [ text label ] ]
-        , td colMd1
-            [ a [ onClick (Remove id) ] removeIcon ]
-        , spacer
+        , td [ class "col-md-1" ]
+            [ a [ onClick (Remove id) ]
+                [ span
+                    [ class "glyphicon glyphicon-remove"
+                    , attribute "aria-hidden" "true"
+                    ]
+                    []
+                ]
+            ]
+        , td [ class "col-md-6" ] []
         ]
-
-
-removeIcon : List (Html msg)
-removeIcon =
-    [ span
-        [ class "glyphicon glyphicon-remove"
-        , attribute "aria-hidden" "true"
-        ]
-        []
-    ]
-
-
-colMd1 : List (Attribute msg)
-colMd1 =
-    [ class "col-md-1" ]
-
-
-colMd4 : List (Attribute msg)
-colMd4 =
-    [ class "col-md-4" ]
-
-
-spacer : Html msg
-spacer =
-    td [ class "col-md-6" ] []
 
 
 view : Model -> Html Msg
