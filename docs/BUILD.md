@@ -20,6 +20,17 @@ If `package-lock.json` is missing, doesn't match `package.json` or refers to ano
 and builds with it. The check fails nevertheless, because the file must be committed before merging. It's attached to the
 run as `package-lock-<type>__<name>`.
 
+Instead of waiting for the contributor you can commit that file to the pull request, either with your own git access or
+with the workflow `.github/workflows/fix-lockfile.yml`. `--dry-run` or `-f dry-run=true` only test it:
+
+```
+node cli.js fix-lockfile 2199
+gh workflow run fix-lockfile.yml -f number=2199
+```
+
+This is only possible if the pull request allows edits by maintainers, which GitHub doesn't offer for forks owned by
+organizations. A new check starts afterwards, which may have to be approved.
+
 ## Review: `.github/workflows/review.yml`
 
 Copilot reviews a pull request with the skill `.agents/skills/review-pr` and posts the report as a comment. Later reviews
@@ -73,6 +84,7 @@ missing in the next run. If `results.json` was changed without a run, pass the c
 | -------------------------------------------------------------- | ------------------------------------------------------------ |
 | `node cli.js changed-frameworks`                               | Lists the frameworks to build                                |
 | `node cli.js ensure-lockfile keyed/vue`                        | Creates `package-lock.json` if `npm ci` can't use it         |
+| `node cli.js fix-lockfile 2199`                                | Commits the `package-lock.json` of the check to the PR       |
 | `node cli.js zip --framework keyed/vue --output framework.zip` | Zips the build output of one framework                       |
 | `node cli.js merge-zip`                                        | Replaces frameworks in `build.zip`                           |
 | `node cli.js init-manifest`                                    | One-time migration of a `build.zip` created by `npm run zip` |

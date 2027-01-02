@@ -12,6 +12,7 @@ import {
   rebuildSingleFramework,
   checkStatus,
   ensureLockfile,
+  fixLockfile,
   printChangedFrameworks,
   mergeZip,
   initManifest,
@@ -112,6 +113,13 @@ program
   .argument("<framework>", "e.g. keyed/vue")
   .description("Create package-lock.json if it's missing or can't be used by npm ci")
   .action(ensureLockfile);
+
+program
+  .command("fix-lockfile")
+  .argument("<number>", "number of the pull request")
+  .description("Commit the package-lock.json created by the check of a pull request to its branch")
+  .option("--dry-run", "do everything except pushing the commit")
+  .action(fixLockfile);
 
 program
   .command("changed-frameworks")

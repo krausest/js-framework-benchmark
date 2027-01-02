@@ -1,0 +1,52 @@
+name: Fix package-lock.json
+
+# Commits the package-lock.json created by the workflow "Check pull request" to the branch of the pull request.
+# The token can write to this repository: Never execute code from the pull request here, also not with npm.
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Number of the pull request
+        required: true
+      dry-run:
+        description: Only test it, don't push the commit
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fix-lockfile-${{ inputs.number }}
+
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Also applies to the fork if the pull request allows edits by maintainers
+      contents: write
+      pull-requests: read
+      actions: read
+    steps:
+      # The history is needed to push a commit that's based on the pull request
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Only the tools from this repository
+      - run: npm ci --ignore-scripts
+        env:
+          # eslint-plugin-react doesn't accept eslint 10 yet, so npm ci fails without this setting
+          npm_config_legacy_peer_deps: "true"
+      - name: Commit package-lock.json to the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ inputs.number }}
+          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+        run: node cli.js fix-lockfile $DRY_RUN -- "$NUMBER"
