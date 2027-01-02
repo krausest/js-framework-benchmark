@@ -29,6 +29,7 @@ export function formatReviewComment(output, { commit, model, runUrl }) {
     .replace(/<(?=[a-z!/?])/gi, "<\u200B");
   if (report.length > MAX_LENGTH) report = `${report.slice(0, MAX_LENGTH)}\n\n(truncated)`;
 
+  // review.yml searches the second paragraph for the commit
   return `${MARKER}
 ## Review by Copilot
 

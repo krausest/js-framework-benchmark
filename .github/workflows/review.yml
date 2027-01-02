@@ -25,11 +25,10 @@ env:
 
 jobs:
   find:
-    # Runs that wait for an approval are completed with the conclusion action_required
+    # Each review costs credits, so only pull requests with a successful check are reviewed automatically
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'pull_request' &&
-      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion))
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -61,6 +60,15 @@ jobs:
           files=$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[].filename')
           if ! grep -q '^frameworks/' <<< "$files"; then
             echo "::notice::No review: #$number changes no frameworks."
+            exit 0
+          fi
+          # The check can run several times for a commit, e.g. when the pull request is reopened. Only the second paragraph
+          # of the comment is searched, since the report below is influenced by the pull request.
+          reviewed=$(gh api --paginate "repos/$GH_REPO/issues/$number/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- copilot-review -->")))
+              | select(.body | split("\n\n")[1] // "" | contains("for commit \(env.COMMIT).")) | .html_url')
+          if [ -n "$reviewed" ]; then
+            echo "::notice::No review: The commit $COMMIT has already been reviewed. Start the workflow manually to repeat it."
             exit 0
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"

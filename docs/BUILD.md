@@ -7,7 +7,10 @@ by GitHub workflows. There's never a need to rebuild all frameworks.
 ## Pull requests: `.github/workflows/pr-check.yml`
 
 Builds and checks each changed framework in a job of its own with `npm run rebuild-ci`. The jobs execute untrusted code,
-so they have neither secrets nor write permissions. Review the pull request before approving the workflow run.
+so they have neither secrets nor write permissions.
+
+Whether the check starts automatically or waits for an approval depends on the repository setting "Approval for running
+fork pull request workflows from contributors" (Settings → Actions → General).
 
 If `package-lock.json` is missing, doesn't match `package.json` or refers to another registry the check creates a new one
 and builds with it. The check fails nevertheless, because the file must be committed before merging. It's attached to the
@@ -18,8 +21,9 @@ run as `package-lock-<type>__<name>`.
 Copilot reviews a pull request with the skill `.agents/skills/review-pr` and posts the report as a comment. Later reviews
 update that comment. Each review is billed to the Copilot plan of the repository owner.
 
-It starts when `pr-check.yml` has finished, whether that succeeded or failed. Pull requests that change no frameworks are
-skipped. It can also be started manually, e.g. to review a suspicious pull request before approving the check:
+It starts when `pr-check.yml` has succeeded. Pull requests that change no frameworks and commits that have already been
+reviewed are skipped. It can also be started manually, e.g. to review a pull request whose check failed or is waiting for
+an approval, or to repeat a review:
 
 ```
 gh workflow run review.yml -f number=2199
