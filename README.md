@@ -7,10 +7,10 @@ This is a simple benchmark for several javascript frameworks. The benchmarks cre
 ## Security advice
 
 Currently there are 186 implementations in this repository. It's of course impossible for me to make a security assessment
-for all those implementations. `npm ci` and `npm install` can execute arbitraty commands, so they should be executed only for packages you trust. Consequently I build on a dedicated virtual private linux server such that I don't have to install the packages for all those implemenations on my laptop. There's a prebuild build.zip for each chrome release you can download such that you can avoid installing the packages from all implementations. 
+for all those implementations. `npm ci` and `npm install` can execute arbitrary commands, so they should be executed only for packages you trust. Consequently I build on a dedicated virtual private linux server such that I don't have to install the packages for all those implementations on my laptop. There's a prebuild build.zip for each chrome release you can download such that you can avoid installing the packages from all implementations. 
 (I don't know of any (attempted) case for malicious packages in this repository, so please take it just as a general warning.)
 
-The server implementation in this repository should only be started on your local machine and access should be restricted to your local machine. I recommend against starting the server such that it can be publically accessed from the internet.
+The server implementation in this repository should only be started on your local machine and access should be restricted to your local machine. I recommend against starting the server such that it can be publicly accessed from the internet.
 
 ## About the benchmarks
 
@@ -545,7 +545,7 @@ The value is a colon-separated list of file or directory paths relative to your 
 
 ## 4.4 Submitting your implementation
 
-Please take a look at https://github.com/krausest/js-framework-benchmark/wiki/Process-for-merging-a-pull-request for informations how pull requests are merged.
+Please take a look at https://github.com/krausest/js-framework-benchmark/wiki/Process-for-merging-a-pull-request for information how pull requests are merged.
 
 **Github Copilot may review your PR. It's still experimental so feel free to ignore its comments.**
 
